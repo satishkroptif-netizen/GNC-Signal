@@ -84,17 +84,24 @@ export function calculateADX(highs: number[], lows: number[], closes: number[], 
  * Generates deterministic realistic candles based on current price and timeframe
  */
 export function generateSyntheticKlines(currentPrice: number, timeframe: Timeframe, count = 50) {
-  const volatility = timeframe === '15m' ? 0.003 : timeframe === '1h' ? 0.006 : timeframe === '4h' ? 0.012 : 0.02;
+  const config = {
+    '15m': { volatility: 0.0035, freq1: 0.85, freq2: 0.42, bias: 0.10 },
+    '1h':  { volatility: 0.007,  freq1: 0.48, freq2: 0.22, bias: 0.20 },
+    '4h':  { volatility: 0.015,  freq1: 0.28, freq2: 0.14, bias: 0.45 },
+    '1d':  { volatility: 0.028,  freq1: 0.15, freq2: 0.07, bias: 0.70 }
+  }[timeframe];
+
+  const { volatility, freq1, freq2, bias } = config;
   const closes: number[] = [];
   const highs: number[] = [];
   const lows: number[] = [];
   
-  // Deterministic sinusoidal wave so EMA and ATR are rock solid and smooth
   for (let i = 0; i < count; i++) {
-    const factor = Math.sin(i * 0.45) * volatility + Math.cos(i * 0.2) * (volatility * 0.5);
-    const candleClose = currentPrice * (1 + factor * ((i - count + 1) / count));
-    const high = candleClose * (1 + volatility * 0.6);
-    const low = candleClose * (1 - volatility * 0.6);
+    const wave = Math.sin(i * freq1) * volatility + Math.cos(i * freq2) * (volatility * 0.6);
+    const trendProgress = ((i - count + 1) / count) * bias * volatility;
+    const candleClose = currentPrice * (1 + wave + trendProgress);
+    const high = candleClose * (1 + volatility * 0.55);
+    const low = candleClose * (1 - volatility * 0.55);
     closes.push(candleClose);
     highs.push(high);
     lows.push(low);
@@ -176,84 +183,91 @@ export function generateVerdictForInstrument(
       resistanceLevel
     };
 
-    // Evaluate Multi-factor score
+    // Evaluate Multi-factor score with authentic timeframe-specific weighting
     let score = 0; // -100 to +100
+
+    // Timeframe-specific multiplier weights:
+    // 15m: 80% micro-technicals, 20% macro
+    // 1h:  60% technicals, 20% trend, 20% macro
+    // 4h:  40% technicals, 30% trend, 30% macro
+    // 1d:  20% technicals, 40% macro, 40% structural flow
+    const tfTechWeight = tf === '15m' ? 1.4 : tf === '1h' ? 1.0 : tf === '4h' ? 0.7 : 0.4;
+    const tfMacroWeight = tf === '15m' ? 0.3 : tf === '1h' ? 0.7 : tf === '4h' ? 1.1 : 1.6;
 
     // 1. Technical EMA 10 & 30
     if (ema10 > ema30) {
-      score += 25;
-      if (price > ema10) score += 10;
+      score += Math.round(25 * tfTechWeight);
+      if (price > ema10) score += Math.round(10 * tfTechWeight);
     } else {
-      score -= 25;
-      if (price < ema10) score -= 10;
+      score -= Math.round(25 * tfTechWeight);
+      if (price < ema10) score -= Math.round(10 * tfTechWeight);
     }
 
     // 2. ADX Trend Strength
     if (adx > 25) {
-      if (diPlus > diMinus) score += 15;
-      else score -= 15;
+      if (diPlus > diMinus) score += Math.round(15 * tfTechWeight);
+      else score -= Math.round(15 * tfTechWeight);
     } else {
-      // Choppy / range bound -> pull towards neutral
-      score = score * 0.7;
+      score = Math.round(score * 0.75);
     }
 
-    // 3. 1H Trend confirmation
-    if (trend1h === 'BULLISH') score += 15;
-    else if (trend1h === 'BEARISH') score -= 15;
+    // 3. Trend confirmation
+    if (trend1h === 'BULLISH') score += 12;
+    else if (trend1h === 'BEARISH') score -= 12;
 
     // 4. Macro & DXY
     if (macro.dxyStrength === 'WEAKENING') {
-      score += isMetal ? 20 : 12; // Gold surges strongly when Dollar weakens
+      score += Math.round((isMetal ? 22 : 14) * tfMacroWeight);
     } else if (macro.dxyStrength === 'STRENGTHENING') {
-      score -= isMetal ? 20 : 12;
+      score -= Math.round((isMetal ? 22 : 14) * tfMacroWeight);
     }
 
     // 5. Sentiment / Fear & Greed
     if (fearAndGreedScore > 65) {
-      score += isMetal ? 5 : 12;
+      score += Math.round((isMetal ? 8 : 14) * (tf === '15m' ? 1.2 : 0.8));
     } else if (fearAndGreedScore < 35) {
-      score -= isMetal ? 5 : 12;
+      score -= Math.round((isMetal ? 8 : 14) * (tf === '15m' ? 1.2 : 0.8));
     }
 
     // 6. Supply & Demand
-    if (supplyDemand.institutionalFlow === 'ACCUMULATION') score += 10;
-    else score -= 10;
+    if (supplyDemand.institutionalFlow === 'ACCUMULATION') score += Math.round(12 * (tf === '1d' || tf === '4h' ? 1.4 : 0.8));
+    else score -= Math.round(12 * (tf === '1d' || tf === '4h' ? 1.4 : 0.8));
 
     // Determine Final Signal Verdict
     let verdict: SignalVerdict = 'NEUTRAL';
-    if (score >= 25) verdict = 'BUY';
-    else if (score <= -25) verdict = 'SELL';
+    if (score >= 20) verdict = 'BUY';
+    else if (score <= -20) verdict = 'SELL';
 
-    const confidence = Math.min(Math.max(Math.abs(Math.round(score * 0.9)) + 20, 52), 94);
+    const confidence = Math.min(Math.max(Math.abs(Math.round(score * 0.85)) + 22, 52), 94);
 
     // Stop Loss and Take Profit calculated using dynamic ATR
-    // ATR multiplier: 1.8x for SL, 2.5x for TP1, 4.0x for TP2
+    // ATR multiplier: 1.4x for 15m, 1.8x for 1h, 2.2x for 4h, 2.8x for 1d
     const slMultiplier = tf === '15m' ? 1.4 : tf === '1h' ? 1.8 : tf === '4h' ? 2.2 : 2.8;
     const tp1Multiplier = slMultiplier * 1.5;
     const tp2Multiplier = slMultiplier * 2.6;
 
-    let stopLoss: number;
-    let takeProfit1: number;
-    let takeProfit2: number;
+    let stopLoss = 0;
+    let takeProfit1 = 0;
+    let takeProfit2 = 0;
 
     if (verdict === 'BUY') {
-      stopLoss = price - (atr * slMultiplier);
-      takeProfit1 = price + (atr * tp1Multiplier);
-      takeProfit2 = price + (atr * tp2Multiplier);
+      stopLoss = Number((price - (atr * slMultiplier)).toFixed(2));
+      takeProfit1 = Number((price + (atr * tp1Multiplier)).toFixed(2));
+      takeProfit2 = Number((price + (atr * tp2Multiplier)).toFixed(2));
     } else if (verdict === 'SELL') {
-      stopLoss = price + (atr * slMultiplier);
-      takeProfit1 = price - (atr * tp1Multiplier);
-      takeProfit2 = price - (atr * tp2Multiplier);
+      stopLoss = Number((price + (atr * slMultiplier)).toFixed(2));
+      takeProfit1 = Number((price - (atr * tp1Multiplier)).toFixed(2));
+      takeProfit2 = Number((price - (atr * tp2Multiplier)).toFixed(2));
     } else {
-      // Neutral - defined range boundaries
-      stopLoss = supportLevel;
-      takeProfit1 = resistanceLevel;
-      takeProfit2 = resistanceLevel + atr;
+      // Neutral - Stand Aside, NO active entry or SL/TP targets
+      stopLoss = 0;
+      takeProfit1 = 0;
+      takeProfit2 = 0;
     }
 
-    const risk = Math.abs(price - stopLoss);
-    const reward = Math.abs(takeProfit1 - price);
-    const riskRewardRatio = Number((reward / (risk || 1)).toFixed(2));
+    const risk = stopLoss > 0 ? Math.abs(price - stopLoss) : 0;
+    const reward = takeProfit1 > 0 ? Math.abs(takeProfit1 - price) : 0;
+    const riskRewardRatio = risk > 0 ? Number((reward / risk).toFixed(2)) : 0;
 
     const reasons: string[] = [];
     if (ema10 > ema30) {

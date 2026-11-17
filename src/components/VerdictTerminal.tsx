@@ -277,36 +277,53 @@ export const VerdictTerminal: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Stop Loss & Take Profit targets */}
-                  <div className="space-y-2 bg-[#090e18] p-3 rounded-xl border border-[#19253c] text-xs font-mono mb-4">
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-400">Entry:</span>
-                      <span className="text-white font-bold">${item.entryPrice.toFixed(2)}</span>
+                  {/* Stop Loss & Take Profit targets - Only shown when NOT NEUTRAL */}
+                  {item.verdict === 'NEUTRAL' ? (
+                    <div className="bg-[#090e18] p-3 rounded-xl border border-yellow-500/30 text-xs font-mono text-center text-yellow-400/90 mb-4">
+                      <div className="font-bold flex items-center justify-center gap-1.5 text-yellow-400">
+                        <span className="w-1.5 h-1.5 rounded-full bg-yellow-400" />
+                        <span>STAND ASIDE</span>
+                      </div>
+                      <div className="text-[10px] text-gray-400 mt-1">No Active Trade Setup (Range-Bound)</div>
                     </div>
-                    <div className="flex justify-between items-center text-[#00E676]">
-                      <span className="flex items-center gap-1 font-semibold">
-                        <Target className="w-3.5 h-3.5" /> TP Target:
-                      </span>
-                      <span className="font-bold">${item.takeProfit1.toFixed(2)}</span>
+                  ) : (
+                    <div className="space-y-2 bg-[#090e18] p-3 rounded-xl border border-[#19253c] text-xs font-mono mb-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-400">Entry:</span>
+                        <span className="text-white font-bold">${item.entryPrice.toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between items-center text-[#00E676]">
+                        <span className="flex items-center gap-1 font-semibold">
+                          <Target className="w-3.5 h-3.5" /> TP Target:
+                        </span>
+                        <span className="font-bold">${item.takeProfit1.toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between items-center text-[#FF3366]">
+                        <span className="flex items-center gap-1 font-semibold">
+                          <ShieldAlert className="w-3.5 h-3.5" /> ATR Stop Loss:
+                        </span>
+                        <span className="font-bold">${item.stopLoss.toFixed(2)}</span>
+                      </div>
                     </div>
-                    <div className="flex justify-between items-center text-[#FF3366]">
-                      <span className="flex items-center gap-1 font-semibold">
-                        <ShieldAlert className="w-3.5 h-3.5" /> ATR Stop Loss:
-                      </span>
-                      <span className="font-bold">${item.stopLoss.toFixed(2)}</span>
-                    </div>
-                  </div>
+                  )}
 
                   {/* Bot Trigger Button */}
                   <button
+                    disabled={item.verdict === 'NEUTRAL'}
                     onClick={(e) => {
                       e.stopPropagation();
-                      triggerBotTrade(selectedInstrument.symbol, tf, item.verdict, item.stopLoss, item.takeProfit1);
+                      if (item.verdict !== 'NEUTRAL') {
+                        triggerBotTrade(selectedInstrument.symbol, tf, item.verdict, item.stopLoss, item.takeProfit1);
+                      }
                     }}
-                    className="w-full bg-[#16223b] hover:bg-[#203052] border border-[#263a61] hover:border-[#2962FF] text-white text-xs font-semibold py-2 rounded-xl transition-all flex items-center justify-center gap-1.5"
+                    className={`w-full text-xs font-semibold py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                      item.verdict === 'NEUTRAL'
+                        ? 'bg-[#101726] text-gray-500 border border-[#1b2538] cursor-not-allowed'
+                        : 'bg-[#16223b] hover:bg-[#203052] border border-[#263a61] hover:border-[#2962FF] text-white'
+                    }`}
                   >
-                    <Zap className="w-3.5 h-3.5 text-[#FFB800]" />
-                    <span>Execute on Bot</span>
+                    <Zap className={`w-3.5 h-3.5 ${item.verdict === 'NEUTRAL' ? 'text-gray-500' : 'text-[#FFB800]'}`} />
+                    <span>{item.verdict === 'NEUTRAL' ? 'Neutral — Stand Aside' : 'Execute on Bot'}</span>
                   </button>
                 </div>
               );
