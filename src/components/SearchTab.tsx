@@ -1,61 +1,47 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Instrument, AssetCategory } from '../types';
+import { AssetCategory } from '../types';
 import { TradingViewChart } from './TradingViewChart';
 import { 
-  Search, 
   TrendingUp, 
   TrendingDown, 
   Coins, 
-  Sparkles, 
   ArrowRight,
-  Filter,
-  BarChart2,
-  Activity
+  Sparkles,
+  BarChart2
 } from 'lucide-react';
 
 export const SearchTab: React.FC = () => {
   const { instruments, selectedInstrument, setSelectedInstrument, setActiveTab } = useApp();
-  const [filterText, setFilterText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | AssetCategory>('ALL');
 
   const filteredInstruments = instruments.filter(inst => {
-    const matchesSearch =
-      inst.symbol.toLowerCase().includes(filterText.toLowerCase()) ||
-      inst.name.toLowerCase().includes(filterText.toLowerCase()) ||
-      inst.displaySymbol.toLowerCase().includes(filterText.toLowerCase());
-
-    const matchesCategory = selectedCategory === 'ALL' || inst.category === selectedCategory;
-
-    return matchesSearch && matchesCategory;
+    return selectedCategory === 'ALL' || inst.category === selectedCategory;
   });
 
   return (
-    <div className="space-y-6 max-w-[1720px] mx-auto pb-12">
+    <div className="space-y-4 sm:space-y-6 max-w-[1720px] mx-auto pb-12">
       
       {/* Requirement 3: TradingView Chart ALWAYS ON */}
       <div className="w-full">
-        <TradingViewChart heightClass="h-[520px]" showVerdictOverlay={true} />
+        <TradingViewChart heightClass="h-[360px] sm:h-[460px] lg:h-[520px]" showVerdictOverlay={true} />
       </div>
 
-      {/* Requirement 2: Search & Filter Hub */}
-      <div className="bg-[#0e1627] rounded-2xl border border-[#1d2d47] p-5 shadow-xl space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Requirement 2: Asset Hub & Filter */}
+      <div className="bg-[#0e1627] rounded-2xl border border-[#1d2d47] p-4 sm:p-5 shadow-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
-              <Search className="w-5 h-5 text-[#2962FF]" />
+            <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+              <BarChart2 className="w-5 h-5 text-[#2962FF]" />
               <span>Asset Explorer & Market Scanner</span>
             </h2>
-            <p className="text-xs text-gray-400 mt-0.5">
-              Instant search across Binance-listed cryptocurrencies and physical bullion/metal trackers.
-            </p>
           </div>
 
-          {/* Category Tabs: All, Metals, Crypto */}
-          <div className="flex items-center gap-1.5 bg-[#090e18] p-1 rounded-xl border border-[#1b273d]">
+          {/* Category Tabs: All, Metals, Crypto - Mobile friendly scroll/wrap */}
+          <div className="flex items-center gap-1.5 bg-[#090e18] p-1 rounded-xl border border-[#1b273d] overflow-x-auto no-scrollbar">
             <button
               onClick={() => setSelectedCategory('ALL')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                 selectedCategory === 'ALL'
                   ? 'bg-[#2962FF] text-white shadow'
                   : 'text-gray-400 hover:text-white'
@@ -65,7 +51,7 @@ export const SearchTab: React.FC = () => {
             </button>
             <button
               onClick={() => setSelectedCategory('metal')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
                 selectedCategory === 'metal'
                   ? 'bg-[#FFB800] text-black font-bold shadow'
                   : 'text-gray-400 hover:text-white'
@@ -76,31 +62,20 @@ export const SearchTab: React.FC = () => {
             </button>
             <button
               onClick={() => setSelectedCategory('crypto')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
                 selectedCategory === 'crypto'
                   ? 'bg-[#00E5FF] text-black font-bold shadow'
                   : 'text-gray-400 hover:text-white'
               }`}
             >
-              Crypto Majors ({instruments.filter(i => i.category === 'crypto').length})
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Crypto Majors ({instruments.filter(i => i.category === 'crypto').length})</span>
             </button>
           </div>
         </div>
 
-        {/* Filter Input */}
-        <div className="relative">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={filterText}
-            onChange={e => setFilterText(e.target.value)}
-            placeholder="Type symbol or name (e.g. PAXG, Bitcoin, Silver, Solana, XAU, ETH)..."
-            className="w-full bg-[#121c32] border border-[#213251] focus:border-[#2962FF] rounded-xl pl-10 pr-4 py-2.5 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#2962FF] transition-all font-mono"
-          />
-        </div>
-
-        {/* Instrument Catalog Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 pt-2">
+        {/* Instrument Catalog Grid - Mobile touch optimized */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pt-1">
           {filteredInstruments.map(inst => {
             const isSelected = selectedInstrument.symbol === inst.symbol;
             const isPositive = inst.change24h >= 0;
@@ -109,7 +84,7 @@ export const SearchTab: React.FC = () => {
               <div
                 key={inst.symbol}
                 onClick={() => setSelectedInstrument(inst)}
-                className={`bg-[#0b101c] rounded-xl p-4 border transition-all cursor-pointer relative overflow-hidden group hover:scale-[1.01] ${
+                className={`bg-[#0b101c] rounded-xl p-3.5 sm:p-4 border transition-all cursor-pointer relative overflow-hidden group hover:scale-[1.01] active:scale-[0.99] ${
                   isSelected
                     ? 'border-[#2962FF] bg-[#121c32] shadow-[0_0_15px_rgba(41,98,255,0.25)]'
                     : 'border-[#18243a] hover:border-[#263a5d]'
@@ -129,13 +104,13 @@ export const SearchTab: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="text-xs text-gray-400 mb-3 truncate">
+                <div className="text-xs text-gray-400 mb-2.5 truncate">
                   {inst.name}
                 </div>
 
                 <div className="flex items-end justify-between font-mono mb-3">
                   <div>
-                    <span className="text-xs text-gray-500 block">Live Price</span>
+                    <span className="text-[10px] text-gray-500 block uppercase">Live Price</span>
                     <span className="text-base font-extrabold text-white">
                       ${inst.price >= 1000 ? inst.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : inst.price.toFixed(3)}
                     </span>
@@ -147,7 +122,7 @@ export const SearchTab: React.FC = () => {
                 </div>
 
                 <div className="flex items-center justify-between pt-2.5 border-t border-[#162136] text-[11px]">
-                  <span className="text-gray-400">
+                  <span className="text-gray-400 font-mono text-[10px]">
                     24h Vol: ${(inst.volume24h / 1000000).toFixed(0)}M
                   </span>
                   <button
@@ -156,7 +131,7 @@ export const SearchTab: React.FC = () => {
                       setSelectedInstrument(inst);
                       setActiveTab('verdict');
                     }}
-                    className="text-[#00E5FF] hover:underline flex items-center gap-1 font-semibold"
+                    className="text-[#00E5FF] hover:underline flex items-center gap-1 font-semibold py-1 px-1.5 -mr-1 rounded hover:bg-[#00E5FF]/10 transition-colors"
                   >
                     <span>View Verdict</span>
                     <ArrowRight className="w-3 h-3" />

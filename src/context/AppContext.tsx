@@ -21,6 +21,8 @@ interface AppContextType {
   setSelectedInstrument: (inst: Instrument) => void;
   instruments: Instrument[];
   fearAndGreed: FearAndGreedData;
+  activeTimeframe: Timeframe;
+  setActiveTimeframe: (tf: Timeframe) => void;
   
   // Auth & OTP
   user: UserAccount | null;
@@ -60,6 +62,7 @@ const STORAGE_KEY_POSITIONS = 'gnc_bot_positions';
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeTab, setActiveTab] = useState<AppTab>('search');
+  const [activeTimeframe, setActiveTimeframe] = useState<Timeframe>('1h');
   const [instruments, setInstruments] = useState<Instrument[]>(INITIAL_INSTRUMENTS);
   const [selectedInstrument, setSelectedInstrumentState] = useState<Instrument>(INITIAL_INSTRUMENTS[0]);
   
@@ -104,7 +107,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const saved = localStorage.getItem(STORAGE_KEY_POSITIONS);
       if (saved) {
         const parsed: BotPosition[] = JSON.parse(saved);
-        const hasOutdated = parsed.some(p => p.symbol === 'PAXGUSDT' && p.entryPrice < 3500);
+        const hasOutdated = parsed.some(
+          p => (p.symbol === 'PAXGUSDT' && p.entryPrice < 3500) ||
+               (p.symbol === 'SOLUSDT' && p.entryPrice > 120) ||
+               (p.symbol === 'BTCUSDT' && p.entryPrice < 70000)
+        );
         if (!hasOutdated) return parsed;
       }
       return INITIAL_BOT_POSITIONS;
@@ -345,6 +352,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setSelectedInstrument,
         instruments,
         fearAndGreed,
+        activeTimeframe,
+        setActiveTimeframe,
         user,
         pendingOtpUser,
         sendSignupOtp,

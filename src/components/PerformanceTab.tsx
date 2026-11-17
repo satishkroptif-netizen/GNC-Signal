@@ -41,6 +41,12 @@ export const PerformanceTab: React.FC = () => {
     ? closedPositions
     : closedPositions.filter(p => p.timeframe === activeFilterTf);
 
+  const formatTimestamp = (ts?: number) => {
+    if (!ts) return '—';
+    const d = new Date(ts);
+    return `${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+  };
+
   const handleTestTrade = () => {
     triggerBotTrade(
       selectedInstrument.symbol,
@@ -254,12 +260,13 @@ export const PerformanceTab: React.FC = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
+            <table className="w-full text-left text-xs font-mono min-w-[780px]">
               <thead>
                 <tr className="border-b border-[#1b2840] text-gray-400 text-[11px]">
                   <th className="pb-3 pl-3">Instrument</th>
                   <th className="pb-3">TF</th>
                   <th className="pb-3">Side</th>
+                  <th className="pb-3">Entry Time</th>
                   <th className="pb-3">Entry Price</th>
                   <th className="pb-3">Current Price</th>
                   <th className="pb-3">Stop Loss</th>
@@ -286,6 +293,7 @@ export const PerformanceTab: React.FC = () => {
                           {pos.side}
                         </span>
                       </td>
+                      <td className="py-3 text-gray-400 text-[11px] whitespace-nowrap">{formatTimestamp(pos.openTime)}</td>
                       <td className="py-3 text-gray-300">${pos.entryPrice.toFixed(2)}</td>
                       <td className="py-3 text-white font-bold">${pos.currentPrice.toFixed(2)}</td>
                       <td className="py-3 text-[#FF3366] font-semibold">${pos.stopLoss.toFixed(2)}</td>
@@ -336,14 +344,16 @@ export const PerformanceTab: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-mono">
+          <table className="w-full text-left text-xs font-mono min-w-[850px]">
             <thead>
               <tr className="border-b border-[#1b2840] text-gray-400 text-[11px]">
                 <th className="pb-3 pl-3">Order ID</th>
                 <th className="pb-3">Instrument</th>
                 <th className="pb-3">TF</th>
                 <th className="pb-3">Side</th>
-                <th className="pb-3">Entry</th>
+                <th className="pb-3">Entry Time</th>
+                <th className="pb-3">Exit Time</th>
+                <th className="pb-3">Entry Price</th>
                 <th className="pb-3">Exit Price</th>
                 <th className="pb-3">Outcome</th>
                 <th className="pb-3">Realized PnL ($)</th>
@@ -365,7 +375,9 @@ export const PerformanceTab: React.FC = () => {
                         {pos.side}
                       </span>
                     </td>
-                    <td className="py-3 text-gray-300">${pos.entryPrice.toFixed(2)}</td>
+                    <td className="py-3 text-gray-300 whitespace-nowrap">{formatTimestamp(pos.openTime)}</td>
+                    <td className="py-3 text-gray-300 whitespace-nowrap">{formatTimestamp(pos.closeTime)}</td>
+                    <td className="py-3 text-gray-200">${pos.entryPrice.toFixed(2)}</td>
                     <td className="py-3 text-white font-bold">${pos.closePrice?.toFixed(2)}</td>
                     <td className="py-3">
                       <span className={`inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded text-[10px] ${

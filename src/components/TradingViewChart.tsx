@@ -1,18 +1,16 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import { Timeframe } from '../types';
 import { generateVerdictForInstrument } from '../services/indicators';
 import { 
-  Maximize2, 
   TrendingUp, 
   TrendingDown, 
   Minus, 
   Target, 
   ShieldAlert, 
   Zap, 
-  Compass,
-  CheckCircle2,
-  Clock
+  Clock,
+  ArrowRight
 } from 'lucide-react';
 
 interface TradingViewChartProps {
@@ -21,21 +19,28 @@ interface TradingViewChartProps {
 }
 
 export const TradingViewChart: React.FC<TradingViewChartProps> = ({ 
-  heightClass = "h-[540px]", 
+  heightClass = "h-[360px] sm:h-[480px] lg:h-[540px]", 
   showVerdictOverlay = true 
 }) => {
-  const { selectedInstrument, fearAndGreed, triggerBotTrade, setActiveTab } = useApp();
-  const [selectedTimeframe, setSelectedTimeframe] = useState<Timeframe>('1h');
+  const { 
+    selectedInstrument, 
+    fearAndGreed, 
+    triggerBotTrade, 
+    setActiveTab, 
+    activeTimeframe, 
+    setActiveTimeframe 
+  } = useApp();
+
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Compute live verdict for selected instrument & timeframe
+  // Compute live verdict for selected instrument & active timeframe
   const verdictData = useMemo(() => {
     return generateVerdictForInstrument(selectedInstrument, fearAndGreed.value);
   }, [selectedInstrument, fearAndGreed.value]);
 
-  const currentTfVerdict = verdictData.timeframes[selectedTimeframe];
+  const currentTfVerdict = verdictData.timeframes[activeTimeframe];
 
-  // Map our timeframe to TradingView interval string
+  // Map timeframe to TradingView interval string
   const tvIntervalMap: Record<Timeframe, string> = {
     '15m': '15',
     '1h': '60',
@@ -47,18 +52,21 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     const container = containerRef.current;
     if (!container) return;
 
-    // Clear previous widget
     container.innerHTML = '';
 
-    const script = document.createElement('script');
-    script.src = 'https://s3.tradingview.com/tv.js';
-    script.async = true;
-    script.onload = () => {
+    const containerId = `tv_chart_${selectedInstrument.symbol}_${activeTimeframe}`;
+    const widgetDiv = document.createElement('div');
+    widgetDiv.id = containerId;
+    widgetDiv.style.width = '100%';
+    widgetDiv.style.height = '100%';
+    container.appendChild(widgetDiv);
+
+    const initWidget = () => {
       if ((window as any).TradingView) {
         new (window as any).TradingView.widget({
           autosize: true,
           symbol: selectedInstrument.tradingViewSymbol || `BINANCE:${selectedInstrument.symbol}`,
-          interval: tvIntervalMap[selectedTimeframe],
+          interval: tvIntervalMap[activeTimeframe],
           timezone: 'Etc/UTC',
           theme: 'dark',
           style: '1',
@@ -68,7 +76,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           hide_top_toolbar: false,
           hide_legend: false,
           save_image: false,
-          container_id: container.id,
+          container_id: containerId,
           studies: [
             'MASimple@tv-basicstudies',
             'ATR@tv-basicstudies'
@@ -77,29 +85,37 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       }
     };
 
-    container.appendChild(script);
+    if ((window as any).TradingView) {
+      initWidget();
+    } else {
+      const script = document.createElement('script');
+      script.src = 'https://s3.tradingview.com/tv.js';
+      script.async = true;
+      script.onload = initWidget;
+      container.appendChild(script);
+    }
 
-    // Fallback iframe if script is blocked or delayed
+    // Fallback iframe if script blocked
     const timer = setTimeout(() => {
-      if (container && container.childNodes.length <= 1) {
+      if (widgetDiv && widgetDiv.childNodes.length === 0) {
         const symbolEncoded = encodeURIComponent(selectedInstrument.tradingViewSymbol || `BINANCE:${selectedInstrument.symbol}`);
         const iframe = document.createElement('iframe');
-        iframe.src = `https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=${symbolEncoded}&interval=${tvIntervalMap[selectedTimeframe]}&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=0c121e&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC`;
+        iframe.src = `https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=${symbolEncoded}&interval=${tvIntervalMap[activeTimeframe]}&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=0c121e&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC`;
         iframe.style.width = '100%';
         iframe.style.height = '100%';
         iframe.style.border = 'none';
-        container.innerHTML = '';
-        container.appendChild(iframe);
+        widgetDiv.innerHTML = '';
+        widgetDiv.appendChild(iframe);
       }
-    }, 2000);
+    }, 2200);
 
     return () => clearTimeout(timer);
-  }, [selectedInstrument.symbol, selectedInstrument.tradingViewSymbol, selectedTimeframe]);
+  }, [selectedInstrument.symbol, selectedInstrument.tradingViewSymbol, activeTimeframe]);
 
   const handleExecuteBot = () => {
     triggerBotTrade(
       selectedInstrument.symbol,
-      selectedTimeframe,
+      activeTimeframe,
       currentTfVerdict.verdict,
       currentTfVerdict.stopLoss,
       currentTfVerdict.takeProfit1
@@ -112,25 +128,25 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   return (
     <div className="bg-[#0e1524] rounded-2xl border border-[#1d2a42] overflow-hidden shadow-2xl flex flex-col">
       {/* Chart Header Bar */}
-      <div className="px-4 py-3 bg-[#11192b] border-b border-[#1c2940] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-3 sm:px-4 py-2.5 sm:py-3 bg-[#11192b] border-b border-[#1c2940] flex flex-wrap items-center justify-between gap-2.5">
         {/* Active Instrument Details */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold text-base text-white font-mono tracking-tight">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <span className="font-extrabold text-sm sm:text-base text-white font-mono tracking-tight">
               {selectedInstrument.displaySymbol}
             </span>
-            <span className="text-xs text-gray-400 font-medium hidden sm:inline">
+            <span className="text-xs text-gray-400 font-medium hidden md:inline">
               ({selectedInstrument.name})
             </span>
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-sm">
+          <div className="flex items-center gap-1.5 sm:gap-2 font-mono text-xs sm:text-sm">
             <span className="font-bold text-white">
               ${selectedInstrument.price >= 1000 
                 ? selectedInstrument.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
                 : selectedInstrument.price.toFixed(selectedInstrument.price < 1 ? 4 : 2)}
             </span>
-            <span className={`text-xs font-semibold px-2 py-0.5 rounded ${
+            <span className={`text-[11px] sm:text-xs font-semibold px-1.5 sm:px-2 py-0.5 rounded ${
               selectedInstrument.change24h >= 0 
                 ? 'bg-[#00E676]/20 text-[#00E676]' 
                 : 'bg-[#FF3366]/20 text-[#FF3366]'
@@ -140,17 +156,17 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           </div>
         </div>
 
-        {/* Timeframe Switcher Buttons */}
-        <div className="flex items-center gap-1.5 bg-[#090e18] p-1 rounded-lg border border-[#1b263b]">
-          <span className="text-[11px] text-gray-400 px-1.5 flex items-center gap-1">
+        {/* Timeframe Switcher Buttons - Mobile friendly */}
+        <div className="flex items-center gap-1 bg-[#090e18] p-1 rounded-lg border border-[#1b263b]">
+          <span className="text-[10px] sm:text-[11px] text-gray-400 px-1 flex items-center gap-0.5">
             <Clock className="w-3 h-3" /> TF:
           </span>
           {(['15m', '1h', '4h', '1d'] as Timeframe[]).map(tf => (
             <button
               key={tf}
-              onClick={() => setSelectedTimeframe(tf)}
-              className={`px-2.5 py-1 text-xs font-mono font-semibold rounded-md transition-all ${
-                selectedTimeframe === tf
+              onClick={() => setActiveTimeframe(tf)}
+              className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-mono font-semibold rounded-md transition-all ${
+                activeTimeframe === tf
                   ? 'bg-[#2962FF] text-white shadow'
                   : 'text-gray-400 hover:text-white hover:bg-[#141d30]'
               }`}
@@ -161,44 +177,44 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         </div>
       </div>
 
-      {/* Requirement 5: "Mark Verdict on the chart as well." */}
+      {/* Requirement 5: Dynamic Verdict Overlay matching selected Timeframe */}
       {showVerdictOverlay && (
-        <div className="px-4 py-2.5 bg-gradient-to-r from-[#121c32] via-[#0f172a] to-[#121c32] border-b border-[#21304d] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="px-3 sm:px-4 py-2 bg-gradient-to-r from-[#121c32] via-[#0f172a] to-[#121c32] border-b border-[#21304d] flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-xs">
           
-          {/* Main Verdict Badge */}
-          <div className="flex items-center gap-2.5">
-            <div className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-bold font-mono tracking-wide ${
+          {/* Main Dynamic Verdict Badge */}
+          <div className="flex items-center gap-2">
+            <div className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg font-bold font-mono tracking-wide ${
               isBuy 
                 ? 'bg-[#00E676]/20 border border-[#00E676]/60 text-[#00E676]' 
                 : isSell 
                 ? 'bg-[#FF3366]/20 border border-[#FF3366]/60 text-[#FF3366]' 
                 : 'bg-yellow-500/20 border border-yellow-500/50 text-yellow-400'
             }`}>
-              {isBuy ? <TrendingUp className="w-4 h-4" /> : isSell ? <TrendingDown className="w-4 h-4" /> : <Minus className="w-4 h-4" />}
-              <span>{selectedTimeframe.toUpperCase()} VERDICT: {currentTfVerdict.verdict}</span>
-              <span className="text-[11px] font-normal opacity-90">({currentTfVerdict.confidence}% conviction)</span>
+              {isBuy ? <TrendingUp className="w-3.5 sm:w-4 h-3.5 sm:h-4" /> : isSell ? <TrendingDown className="w-3.5 sm:w-4 h-3.5 sm:h-4" /> : <Minus className="w-3.5 sm:w-4 h-3.5 sm:h-4" />}
+              <span>{activeTimeframe.toUpperCase()} VERDICT: {currentTfVerdict.verdict}</span>
+              <span className="text-[10px] sm:text-[11px] font-normal opacity-90">({currentTfVerdict.confidence}% conviction)</span>
             </div>
 
-            <div className="hidden lg:flex items-center gap-1 text-gray-400 font-mono">
-              <span>Risk/Reward:</span>
+            <div className="hidden lg:flex items-center gap-1 text-gray-400 font-mono text-xs">
+              <span>R:R:</span>
               <span className="font-bold text-[#00E5FF]">1:{currentTfVerdict.riskRewardRatio}</span>
             </div>
           </div>
 
           {/* Marked Price Targets: Entry, Take Profit, Stop Loss */}
-          <div className="flex items-center gap-3 font-mono">
-            <div className="flex items-center gap-1 bg-[#152037] px-2.5 py-1 rounded border border-[#233352]">
-              <span className="text-gray-400 text-[11px]">Entry:</span>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 font-mono text-[11px] sm:text-xs">
+            <div className="flex items-center gap-1 bg-[#152037] px-2 py-0.5 sm:py-1 rounded border border-[#233352]">
+              <span className="text-gray-400 text-[10px]">Entry:</span>
               <span className="text-white font-semibold">${currentTfVerdict.entryPrice.toFixed(2)}</span>
             </div>
 
-            <div className="flex items-center gap-1 bg-[#00E676]/10 px-2.5 py-1 rounded border border-[#00E676]/30">
-              <span className="text-[#00E676] text-[11px] font-bold">TP1:</span>
+            <div className="flex items-center gap-1 bg-[#00E676]/10 px-2 py-0.5 sm:py-1 rounded border border-[#00E676]/30">
+              <span className="text-[#00E676] text-[10px] font-bold">TP:</span>
               <span className="text-white font-semibold">${currentTfVerdict.takeProfit1.toFixed(2)}</span>
             </div>
 
-            <div className="flex items-center gap-1 bg-[#FF3366]/10 px-2.5 py-1 rounded border border-[#FF3366]/30">
-              <span className="text-[#FF3366] text-[11px] font-bold">SL (ATR):</span>
+            <div className="flex items-center gap-1 bg-[#FF3366]/10 px-2 py-0.5 sm:py-1 rounded border border-[#FF3366]/30">
+              <span className="text-[#FF3366] text-[10px] font-bold">SL:</span>
               <span className="text-white font-semibold">${currentTfVerdict.stopLoss.toFixed(2)}</span>
             </div>
 
@@ -206,17 +222,17 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
             <button
               onClick={handleExecuteBot}
               title="Automatically enter this trade in the Inbuilt Trading Bot"
-              className="flex items-center gap-1.5 bg-[#2962FF] hover:bg-[#1e4bd8] text-white px-3 py-1 rounded-md font-semibold transition-all shadow-md shadow-[#2962FF]/20"
+              className="flex items-center gap-1 bg-[#2962FF] hover:bg-[#1e4bd8] text-white px-2.5 py-1 rounded-md font-semibold transition-all shadow-sm"
             >
-              <Zap className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Bot Auto-Trade</span>
+              <Zap className="w-3 h-3 text-[#FFB800]" />
+              <span className="text-[11px]">Bot Trade</span>
             </button>
 
             <button
               onClick={() => setActiveTab('verdict')}
-              className="text-[#00E5FF] hover:underline text-[11px] font-sans font-medium"
+              className="text-[#00E5FF] hover:underline text-[11px] font-sans font-medium hidden sm:inline"
             >
-              Deep Analysis →
+              Full Analysis →
             </button>
           </div>
         </div>
@@ -225,7 +241,6 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       {/* TradingView Widget Container */}
       <div className={`relative w-full ${heightClass} bg-[#0b101c]`}>
         <div 
-          id={`tradingview_chart_container_${selectedInstrument.symbol}`} 
           ref={containerRef} 
           className="w-full h-full"
         />

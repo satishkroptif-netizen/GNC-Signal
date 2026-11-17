@@ -42,12 +42,16 @@ export const VerdictTerminal: React.FC = () => {
     resetVerdictAccessCounter,
     toggleVipStatus,
     triggerBotTrade,
-    setActiveTab
+    setActiveTab,
+    activeTimeframe,
+    setActiveTimeframe
   } = useApp();
 
-  const [activeTf, setActiveTf] = useState<Timeframe>('1h');
   const [news, setNews] = useState(INITIAL_NEWS);
   const [dxyInput, setDxyInput] = useState<number>(104.2);
+
+  const activeTf = activeTimeframe;
+  const setActiveTf = setActiveTimeframe;
 
   // Check if current instrument verdict is accessible under the 2-verdict rule
   const isAccessible = canAccessVerdict(selectedInstrument.symbol);
@@ -91,9 +95,6 @@ export const VerdictTerminal: React.FC = () => {
                 6-FACTOR ENGINE
               </span>
             </div>
-            <p className="text-xs text-gray-400">
-              Technical EMA/ADX/ATR + Macro Liquidity + Fed Interest Rates + DXY Dollar Strength + Supply/Demand + Market Speculation
-            </p>
           </div>
         </div>
 
