@@ -249,7 +249,7 @@ export const PrivacyNotice: React.FC = () => {
         <p className="text-xs text-gray-300">
           The app keeps all personal data in this browser. It has no server, so no copy is sent to
           us. Withdrawing consent or erasing data clears your saved session, viewed verdicts and
-          simulated bot positions.
+          paper-trading positions.
         </p>
       </section>
     </div>

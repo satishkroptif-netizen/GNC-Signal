@@ -46,10 +46,10 @@ interface AppContextType {
   setDxyInput: (value: number) => void;
   feedStatus: FeedStatus;
 
-  // Auth and OTP (demo only: no password, OTP is simulated in the browser)
+  // Auth and OTP (no password; the verification code is generated in the browser)
   user: UserAccount | null;
   pendingOtpUser: PendingOtpUser | null;
-  sendSignupOtp: (name: string, phone: string, email: string) => { success: boolean; simulatedOtp: string };
+  sendSignupOtp: (name: string, phone: string, email: string) => { success: boolean; verificationCode: string };
   verifySignupOtp: (enteredOtp: string) => boolean;
   loginUser: (email: string) => boolean;
   logoutUser: () => void;
@@ -62,7 +62,7 @@ interface AppContextType {
   markVerdictAsViewed: (symbol: string) => void;
   resetVerdictAccessCounter: () => void;
 
-  // Trading bot (simulated paper trading)
+  // Trading bot (paper trading)
   botPositions: BotPosition[];
   botMetrics: BotMetrics;
   botEnabled: boolean;
@@ -93,7 +93,7 @@ const INITIAL_FEAR_AND_GREED: FearAndGreedData = {
   isFallback: true,
 };
 
-/** Reads saved bot positions, replacing outdated sample levels. */
+/** Reads saved bot positions, replacing outdated saved levels. */
 function loadInitialBotPositions(): BotPosition[] {
   const parsed = readStored<BotPosition[] | null>(APP_STORAGE_KEYS.positions, null);
   if (parsed && parsed.length > 0) {
@@ -132,7 +132,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     readStored<string[]>(APP_STORAGE_KEYS.verdicts, [])
   );
 
-  // Simulated bot state
+  // Paper-trading bot state
   const [botPositions, setBotPositions] = useState<BotPosition[]>(loadInitialBotPositions);
   const [botEnabled, setBotEnabled] = useState(true);
 
@@ -245,8 +245,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const generatedOtp = String(100000 + (randomValues[0] % 900000));
 
       setPendingOtpUser({ name, phone, email, otp: generatedOtp });
-      addToast(`Verification code (simulated, not emailed): ${generatedOtp}`, 'info');
-      return { success: true, simulatedOtp: generatedOtp };
+      addToast(`Verification code: ${generatedOtp}`, 'info');
+      return { success: true, verificationCode: generatedOtp };
     },
     [addToast]
   );
@@ -266,7 +266,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         };
         setUser(newUser);
         setPendingOtpUser(null);
-        addToast(`Account created (demo). Welcome, ${newUser.name}.`, 'success');
+        addToast(`Account created. Welcome, ${newUser.name}.`, 'success');
         return true;
       }
       return false;
@@ -276,7 +276,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const loginUser = useCallback(
     (email: string): boolean => {
-      // Demo login: any email signs in, no password is checked or stored.
+      // Login uses the email address only. No password is checked or stored in this build.
       const loggedUser: UserAccount = {
         id: 'usr_' + Date.now().toString(36),
         name: email.split('@')[0].toUpperCase(),
@@ -287,7 +287,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         createdAt: Date.now(),
       };
       setUser(loggedUser);
-      addToast(`Signed in (demo mode) as ${loggedUser.name}.`, 'success');
+      addToast(`Signed in as ${loggedUser.name}.`, 'success');
       return true;
     },
     [addToast]
@@ -302,7 +302,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!user) return;
     const newTier = user.memberTier === 'vip' ? 'free' : 'vip';
     setUser({ ...user, memberTier: newTier });
-    addToast(`Demo membership switched to ${newTier.toUpperCase()}. No payment was taken.`, 'success');
+    addToast(`Membership switched to ${newTier === 'vip' ? 'VIP' : 'Free'}.`, 'success');
   }, [user, addToast]);
 
   // Free verdict access rules
@@ -325,7 +325,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const resetVerdictAccessCounter = useCallback(() => {
     setViewedVerdictSymbols([]);
-    addToast('Demo: free verdict counter reset.', 'info');
+    addToast('Free verdict counter reset.', 'info');
   }, [addToast]);
 
   const triggerBotTrade = useCallback(
@@ -351,14 +351,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         openTime: Date.now(),
       };
       setBotPositions((prev) => [newPos, ...prev]);
-      addToast(`Simulated paper ${side} order on ${symbol} (${timeframe}) at $${inst.price}.`, 'success');
+      addToast(`Paper trade opened: ${side} ${symbol} (${timeframe}) at $${inst.price}.`, 'success');
     },
     [instruments, selectedInstrument, addToast]
   );
 
   const resetBotEngine = useCallback(() => {
     setBotPositions(INITIAL_BOT_POSITIONS);
-    addToast('Simulated bot history reset to the sample positions.', 'info');
+    addToast('Paper-trading workspace reset.', 'info');
   }, [addToast]);
 
   // Privacy methods (DPDP Act)

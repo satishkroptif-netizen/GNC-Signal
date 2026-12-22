@@ -118,7 +118,7 @@ export function calculateADX(
 
 /**
  * Fallback candles used only when the live Binance candle feed is not available.
- * The caller marks these as simulated in the UI.
+ * The caller marks these as fallback candles in the UI.
  */
 export function generateSyntheticKlines(currentPrice: number, timeframe: Timeframe, count = 60) {
   const config = {
@@ -153,10 +153,10 @@ const MIN_REAL_CANDLES = 30;
 
 /**
  * Computes the multi-factor verdict for an instrument.
- * Uses real OHLC candles when given; otherwise falls back to simulated candles
- * and marks that timeframe with klineSource = 'simulated'.
+ * Uses real OHLC candles when given; otherwise falls back to fallback candles
+ * and marks that timeframe with klineSource = 'fallback'.
  *
- * Macro inputs (10Y yield, rate cycle, inflation) are fixed sample assumptions.
+ * Macro inputs (10Y yield, rate cycle, inflation) are fixed model assumptions.
  * DXY is a manual input shared by all views.
  */
 export function generateVerdictForInstrument(
@@ -360,7 +360,7 @@ export function generateVerdictForInstrument(
     }
 
     if (!useRealCandles) {
-      reasons.push('Candle feed is unavailable. This timeframe uses simulated candles.');
+      reasons.push('Candle feed is unavailable. This timeframe uses fallback candles.');
     }
 
     const summary =
@@ -383,7 +383,7 @@ export function generateVerdictForInstrument(
       sentiment,
       summary,
       reasons,
-      klineSource: useRealCandles ? 'live' : 'simulated',
+      klineSource: useRealCandles ? 'live' : 'fallback',
     };
   });
 

@@ -7,7 +7,7 @@ const TIMEFRAMES: Timeframe[] = ['15m', '1h', '4h', '1d'];
 const REFRESH_MS = 30_000;
 const MIN_REAL_CANDLES = 30;
 
-export type CandleSummary = 'live' | 'mixed' | 'simulated' | 'loading';
+export type CandleSummary = 'live' | 'mixed' | 'fallback' | 'loading';
 
 export interface VerdictResult {
   verdict: FullInstrumentVerdict;
@@ -22,7 +22,7 @@ export interface VerdictResult {
 /**
  * Shared verdict hook. Both the chart and the verdict terminal use it, so they
  * always show the same verdict for the same instrument, timeframe, DXY and sentiment.
- * Candles come from Binance when available; otherwise simulated candles are used and marked.
+ * Candles come from Binance when available; otherwise fallback candles are used and marked.
  */
 export function useVerdict(
   instrument: Instrument,
@@ -70,7 +70,7 @@ export function useVerdict(
   if (liveTimeframes === TIMEFRAMES.length) candleSummary = 'live';
   else if (liveTimeframes > 0) candleSummary = 'mixed';
   else if (isLoadingCandles) candleSummary = 'loading';
-  else candleSummary = 'simulated';
+  else candleSummary = 'fallback';
 
   return { verdict, candleSummary, liveTimeframes, isLoadingCandles };
 }

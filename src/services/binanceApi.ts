@@ -243,7 +243,7 @@ class BinanceService {
   /**
    * Fetches OHLC candles for all timeframes of an instrument.
    * Crypto pairs use their Binance symbol. Derived metals use PAXG/USDT candles, scaled.
-   * Failed timeframes are left out so the caller can fall back to simulated candles.
+   * Failed timeframes are left out so the caller can label those timeframes as fallback candles.
    */
   public async fetchKlinesForInstrument(
     instrument: Pick<Instrument, 'symbol'>,

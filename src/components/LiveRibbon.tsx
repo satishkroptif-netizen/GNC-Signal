@@ -36,7 +36,7 @@ export const LiveRibbon: React.FC = () => {
 
       {feedStatus === 'offline' && (
         <span className="shrink-0 px-2 py-1 mx-2 rounded bg-[#FF3366]/15 border border-[#FF3366]/40 text-[#FF8099] text-[11px] font-mono">
-          Showing sample prices
+          Showing offline prices
         </span>
       )}
 

@@ -108,8 +108,9 @@ export const Navbar: React.FC = () => {
               <span className="font-extrabold text-sm sm:text-base tracking-tight text-white group-hover:text-[#00E5FF] transition-colors">
                 GnC SIGNAL
               </span>
-              <span className="hidden sm:inline text-[10px] uppercase font-bold tracking-widest bg-[#FFB800]/20 text-[#FFB800] border border-[#FFB800]/40 px-1.5 py-0.5 rounded">
-                DEMO
+              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-widest bg-[#00E676]/15 text-[#4ADE80] border border-[#00E676]/40 px-1.5 py-0.5 rounded">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4ADE80]" aria-hidden="true" />
+                LIVE
               </span>
             </div>
             <p className="text-[11px] text-gray-300 font-mono hidden md:block">
@@ -260,7 +261,7 @@ export const Navbar: React.FC = () => {
                 type="button"
                 onClick={toggleVipStatus}
                 aria-pressed={isVip}
-                aria-label="Switch demo VIP pass"
+                aria-label="Switch VIP access"
                 className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   isVip
                     ? 'bg-gradient-to-r from-[#FFB800] to-[#FF9100] text-black shadow-md'
@@ -439,7 +440,7 @@ export const Navbar: React.FC = () => {
                 </div>
                 <div>
                   <div className="font-bold text-white">{user.name}</div>
-                  <div className="text-[11px] text-[#FFB800]">{isVip ? 'VIP (demo)' : 'Free tier'}</div>
+                  <div className="text-[11px] text-[#FFB800]">{isVip ? 'VIP' : 'Free tier'}</div>
                 </div>
               </div>
               <button

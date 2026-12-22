@@ -138,10 +138,10 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({
             className={`w-3.5 h-3.5 ${isNeutral ? 'text-gray-400' : 'text-[#FFB800]'}`}
             aria-hidden="true"
           />
-          <span>{isNeutral ? 'Neutral — stand aside' : 'Execute simulated trade on bot'}</span>
+          <span>{isNeutral ? 'Neutral — stand aside' : 'Open paper trade on bot'}</span>
         </button>
         <p className="mt-2 text-[11px] text-center text-gray-400">
-          {data.klineSource === 'live' ? 'Live Binance candles' : 'Simulated candles'}
+          {data.klineSource === 'live' ? 'Live Binance candles' : 'Fallback candles'}
         </p>
       </div>
     </article>

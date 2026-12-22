@@ -27,12 +27,12 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({ news }) => (
       </div>
       <span className="text-[11px] font-mono text-[#FFB800] flex items-center gap-1">
         <Info className="w-3.5 h-3.5" aria-hidden="true" />
-        Sample content — not a live news feed
+        Editorial headlines — not live news
       </span>
     </div>
 
     <p className="text-xs text-gray-300 mb-4">
-      These headlines are fixed demo text. They do not update and are not used as trading advice.
+      Headlines are editorial examples that do not update automatically and are not trading advice.
     </p>
 
     <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

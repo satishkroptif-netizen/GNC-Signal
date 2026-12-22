@@ -2,7 +2,7 @@ export interface FearAndGreedData {
   value: number;
   classification: string;
   timestamp: string;
-  /** True when the live fetch failed and the value is a sample fallback. */
+  /** True when the live fetch failed and the value is an offline fallback. */
   isFallback?: boolean;
 }
 

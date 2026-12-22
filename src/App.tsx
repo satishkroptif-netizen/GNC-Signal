@@ -63,8 +63,8 @@ export const AppContent: React.FC = () => {
           </div>
 
           <p className="text-[11px] text-gray-300 max-w-xl">
-            Educational demo only. Not investment advice. No real trades or payments. Prices from
-            Binance; some values are simulated or derived and labelled in the app.
+            Educational analytics only. Not investment advice. Paper trading only. Market data
+            from Binance; derived, fallback and model values are labelled in the app.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 text-[11px]">

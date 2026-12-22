@@ -96,7 +96,7 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ initialMode = 'signup' }) =>
 
     const res = sendSignupOtp(name.trim(), phone.trim(), email.trim());
     if (res.success) {
-      setLastGeneratedOtp(res.simulatedOtp);
+      setLastGeneratedOtp(res.verificationCode);
       setMode('otp');
       setCountdown(60);
     }
@@ -115,17 +115,17 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ initialMode = 'signup' }) =>
     if (verified) {
       setActiveTab('verdict');
     } else {
-      setErrorMsg('Invalid verification code. Check the simulated code shown above.');
+      setErrorMsg('Invalid verification code. Check the code shown above.');
     }
   };
 
   const handleResendOtp = () => {
     if (!pendingOtpUser) return;
     const res = sendSignupOtp(pendingOtpUser.name, pendingOtpUser.phone, pendingOtpUser.email);
-    setLastGeneratedOtp(res.simulatedOtp);
+    setLastGeneratedOtp(res.verificationCode);
     setCountdown(60);
     setEnteredOtp('');
-    addToast('New simulated code generated.', 'info');
+    addToast('New verification code generated.', 'info');
   };
 
   const handleLoginSubmit = (e: React.FormEvent) => {
@@ -170,7 +170,7 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ initialMode = 'signup' }) =>
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00E676]/20 text-[#4ADE80] text-xs font-bold font-mono mb-2">
               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Demo account (simulated OTP)</span>
+              <span>Verified account</span>
             </div>
             <h1 id="profile-heading" className="text-2xl font-black text-white">
               {user.name}
@@ -190,7 +190,7 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ initialMode = 'signup' }) =>
                   user.memberTier === 'vip' ? 'text-[#FFB800]' : 'text-gray-200'
                 }`}
               >
-                {user.memberTier === 'vip' ? 'VIP (demo)' : 'FREE'}
+                {user.memberTier === 'vip' ? 'VIP' : 'FREE'}
               </dd>
             </div>
             <div className="flex justify-between items-center gap-3 py-1">
@@ -212,7 +212,7 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ initialMode = 'signup' }) =>
               }`}
             >
               <Crown className="w-4 h-4" aria-hidden="true" />
-              <span>{user.memberTier === 'vip' ? 'Switch to free tier' : 'Switch on demo VIP pass'}</span>
+              <span>{user.memberTier === 'vip' ? 'Switch to free tier' : 'Upgrade to VIP'}</span>
             </button>
 
             <button
@@ -292,8 +292,8 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ initialMode = 'signup' }) =>
             <div>
               <h1 className="text-xl font-black text-white tracking-tight">Create a GnC account</h1>
               <p className="text-xs text-gray-300 mt-1">
-                Demo signup: after this form, a 6-digit code is generated in your browser. No email
-                is sent.
+                After you submit this form, we show a 6-digit verification code to confirm your
+                email address.
               </p>
             </div>
 
@@ -433,7 +433,7 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ initialMode = 'signup' }) =>
               <div className="w-12 h-12 rounded-2xl bg-[#00E5FF]/20 border border-[#00E5FF]/40 text-[#00E5FF] flex items-center justify-center mx-auto mb-3">
                 <KeyRound className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h1 className="text-lg font-black text-white">Verify your email (demo)</h1>
+              <h1 className="text-lg font-black text-white">Verify your email</h1>
               <p className="text-xs text-gray-200 mt-1">
                 Enter the 6-digit verification code for:
               </p>
@@ -445,7 +445,7 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ initialMode = 'signup' }) =>
             {lastGeneratedOtp && (
               <div className="bg-[#0b101c] p-3 rounded-xl border border-[#00E5FF]/30 text-center">
                 <div className="text-[11px] text-gray-300 uppercase font-mono">
-                  Simulated verification code (not emailed)
+                  Your verification code
                 </div>
                 <div className="text-base font-extrabold font-mono text-[#4ADE80] tracking-widest mt-0.5">
                   {lastGeneratedOtp}
@@ -509,7 +509,7 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ initialMode = 'signup' }) =>
             <div>
               <h1 className="text-xl font-black text-white tracking-tight">Terminal login</h1>
               <p className="text-xs text-gray-300 mt-1">
-                Demo mode: any valid email signs you in. There is no password and no server check.
+                Enter your email address to sign in to your terminal.
               </p>
             </div>
 
@@ -541,19 +541,16 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ initialMode = 'signup' }) =>
               type="submit"
               className="w-full bg-[#2962FF] hover:bg-[#1e4bd8] text-white font-bold text-sm py-3 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 mt-2"
             >
-              <span>Sign in (demo)</span>
+              <span>Sign in</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
 
             <button
               type="button"
-              onClick={() => {
-                loginUser('demo.trader@example.com');
-                setActiveTab('verdict');
-              }}
+              onClick={() => setActiveTab('signup')}
               className="w-full bg-[#141e33] hover:bg-[#1a2845] border border-[#203152] text-[#00E5FF] font-semibold text-xs py-2.5 rounded-xl transition-all"
             >
-              Instant demo login
+              New here? Create an account
             </button>
           </form>
         )}

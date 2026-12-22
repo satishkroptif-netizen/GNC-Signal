@@ -235,12 +235,12 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
               DERIVED PRICE
             </span>
           )}
-          {selectedInstrument.priceSource === 'sample' && (
+          {selectedInstrument.priceSource === 'offline' && (
             <span
               className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border bg-[#FF3366]/10 text-[#FF8099] border-[#FF3366]/30"
-              title="Live feed is not connected. This is a sample price."
+              title="Live feed is offline. Price may be out of date."
             >
-              SAMPLE PRICE
+              OFFLINE PRICE
             </span>
           )}
 
@@ -251,7 +251,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
                 : 'text-[#FFC94D] border-[#FFB800]/30'
             }`}
           >
-            {currentTfVerdict.klineSource === 'live' ? 'Live candles' : 'Simulated candles'}
+            {currentTfVerdict.klineSource === 'live' ? 'Live candles' : 'Fallback candles'}
           </span>
         </div>
       </div>
@@ -341,7 +341,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
                 <button
                   type="button"
                   onClick={handleExecuteBot}
-                  title="Add this simulated paper trade to the trading bot"
+                  title="Add this paper trade to the trading bot"
                   className="flex items-center gap-1.5 bg-[#2962FF] hover:bg-[#1e4bd8] text-white px-3 py-1.5 rounded-lg font-semibold transition-all shadow-md shadow-[#2962FF]/20"
                 >
                   <Zap className="w-3.5 h-3.5 text-[#FFB800]" aria-hidden="true" />

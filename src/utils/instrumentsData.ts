@@ -12,7 +12,7 @@ export const METAL_DERIVED_FROM_GOLD: Record<string, number> = {
 };
 
 export const INITIAL_INSTRUMENTS: Instrument[] = [
-  // Crypto majors (sample baseline until the live feed connects)
+  // Crypto majors (cached baseline until the live feed connects)
   {
     symbol: 'BTCUSDT',
     displaySymbol: 'BTC / USDT',
@@ -26,7 +26,7 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     tradingViewSymbol: 'BINANCE:BTCUSDT',
     baseAsset: 'BTC',
     quoteAsset: 'USDT',
-    priceSource: 'sample',
+    priceSource: 'offline',
   },
   {
     symbol: 'ETHUSDT',
@@ -41,7 +41,7 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     tradingViewSymbol: 'BINANCE:ETHUSDT',
     baseAsset: 'ETH',
     quoteAsset: 'USDT',
-    priceSource: 'sample',
+    priceSource: 'offline',
   },
   {
     symbol: 'SOLUSDT',
@@ -56,7 +56,7 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     tradingViewSymbol: 'BINANCE:SOLUSDT',
     baseAsset: 'SOL',
     quoteAsset: 'USDT',
-    priceSource: 'sample',
+    priceSource: 'offline',
   },
   // Metal instruments: PAXG is a live Binance pair. XAU, XAG and XPT are derived from it.
   {
@@ -72,7 +72,7 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     tradingViewSymbol: 'BINANCE:PAXGUSDT',
     baseAsset: 'PAXG',
     quoteAsset: 'USDT',
-    priceSource: 'sample',
+    priceSource: 'offline',
   },
   {
     symbol: 'XAUUSDT',
@@ -117,7 +117,7 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     tradingViewSymbol: 'BINANCE:BNBUSDT',
     baseAsset: 'BNB',
     quoteAsset: 'USDT',
-    priceSource: 'sample',
+    priceSource: 'offline',
   },
   {
     symbol: 'XRPUSDT',
@@ -132,7 +132,7 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     tradingViewSymbol: 'BINANCE:XRPUSDT',
     baseAsset: 'XRP',
     quoteAsset: 'USDT',
-    priceSource: 'sample',
+    priceSource: 'offline',
   },
   {
     symbol: 'DOGEUSDT',
@@ -147,7 +147,7 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     tradingViewSymbol: 'BINANCE:DOGEUSDT',
     baseAsset: 'DOGE',
     quoteAsset: 'USDT',
-    priceSource: 'sample',
+    priceSource: 'offline',
   },
   {
     symbol: 'AVAXUSDT',
@@ -162,7 +162,7 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     tradingViewSymbol: 'BINANCE:AVAXUSDT',
     baseAsset: 'AVAX',
     quoteAsset: 'USDT',
-    priceSource: 'sample',
+    priceSource: 'offline',
   },
   {
     symbol: 'LINKUSDT',
@@ -177,7 +177,7 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     tradingViewSymbol: 'BINANCE:LINKUSDT',
     baseAsset: 'LINK',
     quoteAsset: 'USDT',
-    priceSource: 'sample',
+    priceSource: 'offline',
   },
   {
     symbol: 'XPTUSD',

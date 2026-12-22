@@ -85,7 +85,7 @@ export const PerformanceTab: React.FC = () => {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-extrabold text-white tracking-tight">
-                Simulated trading bot
+                Automated trading bot
               </h1>
               <span
                 className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold flex items-center gap-1 ${
@@ -102,8 +102,8 @@ export const PerformanceTab: React.FC = () => {
               </span>
             </div>
             <p className="text-xs text-gray-300 max-w-2xl mt-0.5">
-              Paper trading only. Trades are simulated with live prices. The starting history is
-              sample data. No real orders are placed.
+              Paper-trading engine. Signals open paper positions at live prices and close at the
+              TP or SL level. No real orders are placed.
             </p>
           </div>
         </div>
@@ -136,14 +136,14 @@ export const PerformanceTab: React.FC = () => {
             className="flex items-center gap-1.5 px-3.5 py-2 bg-[#2962FF] hover:bg-[#1f4cdb] text-white rounded-xl text-xs font-bold shadow-lg transition-all"
           >
             <Zap className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Test trade ({selectedInstrument.symbol})</span>
+            <span>Open paper trade ({selectedInstrument.symbol})</span>
           </button>
 
           <button
             type="button"
             onClick={resetBotEngine}
-            aria-label="Reset simulation to sample history"
-            title="Reset simulation to sample history"
+            aria-label="Reset paper-trading workspace"
+            title="Reset paper-trading workspace"
             className="p-2 bg-[#121c32] hover:bg-[#1a2845] text-gray-300 hover:text-white rounded-xl border border-[#203150] transition-colors"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -298,7 +298,7 @@ export const PerformanceTab: React.FC = () => {
 
         {openPositions.length === 0 ? (
           <p className="text-center py-8 text-gray-300 text-sm bg-[#090e18] rounded-xl border border-[#162238]">
-            No open trades. Trigger a trade from the Verdict tab or use "Test trade" above.
+            No open trades. Open a trade from the Verdict tab or use "Open paper trade" above.
           </p>
         ) : (
           <div
@@ -308,7 +308,7 @@ export const PerformanceTab: React.FC = () => {
             tabIndex={0}
           >
             <table className="w-full text-left text-xs font-mono min-w-[900px]">
-              <caption className="sr-only">Open simulated bot positions</caption>
+              <caption className="sr-only">Open paper-trading positions</caption>
               <thead>
                 <tr className="border-b border-[#1b2840] text-gray-300 text-[11px]">
                   <th scope="col" className="pb-3 pl-3">Instrument</th>
@@ -408,8 +408,8 @@ export const PerformanceTab: React.FC = () => {
 
         <p className="mb-4 text-xs text-gray-200 bg-[#0b101c] border border-[#1c2940] rounded-lg px-3 py-2 flex items-start gap-2">
           <Info className="w-4 h-4 text-[#FFB800] shrink-0 mt-0.5" aria-hidden="true" />
-          Closed trades are sample history. When a live position hits TP or SL, it closes at that
-          level and the realized PnL uses the TP/SL price.
+          Closed trades include paper-trading history. When an open position hits TP or SL, it
+          closes at that level and the realized PnL uses the TP/SL price.
         </p>
 
         {filteredClosed.length === 0 ? (
@@ -424,7 +424,7 @@ export const PerformanceTab: React.FC = () => {
             tabIndex={0}
           >
             <table className="w-full text-left text-xs font-mono min-w-[950px]">
-              <caption className="sr-only">Closed simulated bot trades</caption>
+              <caption className="sr-only">Closed paper-trading positions</caption>
               <thead>
                 <tr className="border-b border-[#1b2840] text-gray-300 text-[11px]">
                   <th scope="col" className="pb-3 pl-3">Order ID</th>

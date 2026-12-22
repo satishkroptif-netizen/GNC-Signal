@@ -5,7 +5,7 @@ export type SignalVerdict = 'BUY' | 'SELL' | 'NEUTRAL';
 export type AssetCategory = 'crypto' | 'metal';
 
 /** Where an instrument's price comes from. 'derived' = calculated from another market. */
-export type PriceSource = 'live' | 'derived' | 'sample';
+export type PriceSource = 'live' | 'derived' | 'offline';
 
 export interface Instrument {
   symbol: string;           // e.g. BTCUSDT, PAXGUSDT
@@ -32,7 +32,7 @@ export interface Kline {
   volume: number;
 }
 
-export type KlineSource = 'live' | 'simulated';
+export type KlineSource = 'live' | 'fallback';
 
 export interface TechnicalIndicators {
   ema10: number;

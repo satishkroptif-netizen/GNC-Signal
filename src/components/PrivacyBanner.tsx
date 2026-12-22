@@ -25,7 +25,7 @@ export const PrivacyBanner: React.FC = () => {
           </h2>
           <p className="text-xs text-gray-200 leading-relaxed mt-1">
             We store this data on your device only: account details you enter at signup (name,
-            email, phone), your session, viewed verdicts and simulated bot positions. Purpose: run
+            email, phone), your session, viewed verdicts and paper-trading positions. Purpose: run
             the app and remember your settings. We use no analytics or ad tracking. The TradingView
             chart loads only if you accept.
           </p>

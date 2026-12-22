@@ -20,8 +20,8 @@ export const Paywall: React.FC<PaywallProps> = ({ onActivateVip, onSignup, onRes
       Free verdict limit reached
     </h2>
     <p className="text-gray-300 text-sm max-w-md mx-auto mb-6 leading-relaxed">
-      You have opened 2 free verdicts. Sign in or switch on the demo VIP pass to see all crypto and
-      metal verdicts.
+      You have opened 2 free verdicts. Sign in or upgrade to VIP to see all crypto and metal
+      verdicts.
     </p>
 
     <ul className="bg-[#0b101c] p-4 rounded-xl border border-[#1d2b45] text-left text-xs mb-6 max-w-md mx-auto space-y-2">
@@ -35,7 +35,7 @@ export const Paywall: React.FC<PaywallProps> = ({ onActivateVip, onSignup, onRes
       </li>
       <li className="flex items-center gap-2 text-gray-200">
         <CheckCircle className="w-4 h-4 text-[#00E676] shrink-0" aria-hidden="true" />
-        Simulated trading bot
+        Automated paper-trading bot
       </li>
     </ul>
 
@@ -46,7 +46,7 @@ export const Paywall: React.FC<PaywallProps> = ({ onActivateVip, onSignup, onRes
         className="w-full sm:w-auto bg-gradient-to-r from-[#FFB800] to-[#FF9100] text-black font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg hover:brightness-110 transition-all flex items-center justify-center gap-2"
       >
         <Crown className="w-4 h-4" aria-hidden="true" />
-        <span>Switch on demo VIP pass</span>
+        <span>Unlock VIP access</span>
       </button>
 
       <button
@@ -63,11 +63,8 @@ export const Paywall: React.FC<PaywallProps> = ({ onActivateVip, onSignup, onRes
         onClick={onReset}
         className="w-full sm:w-auto bg-[#18233a] hover:bg-[#202f4e] text-gray-200 text-xs px-4 py-3 rounded-xl border border-[#2b3e63] transition-all"
       >
-        Demo: reset free counter
+        Reset free views
       </button>
     </div>
-    <p className="mt-4 text-[11px] text-gray-400">
-      Demo mode: the VIP pass is a free switch and no payment is taken.
-    </p>
   </section>
 );

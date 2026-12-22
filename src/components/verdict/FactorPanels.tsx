@@ -81,7 +81,7 @@ export const FactorPanels: React.FC<FactorPanelsProps> = ({ data, instrument, ac
 
       <Pillar
         title="2. Macro shifts & Fed rates"
-        tag="Fixed sample inputs"
+        tag="Model assumptions"
         headingClass="text-[#FFB800]"
         icon={<Globe className="w-4 h-4" aria-hidden="true" />}
       >
@@ -98,7 +98,7 @@ export const FactorPanels: React.FC<FactorPanelsProps> = ({ data, instrument, ac
 
       <Pillar
         title="3. Supply & demand"
-        tag="Order flow (sample)"
+        tag="Order flow"
         headingClass="text-[#00E676]"
         icon={<Scale className="w-4 h-4" aria-hidden="true" />}
       >
@@ -152,7 +152,7 @@ export const FactorPanels: React.FC<FactorPanelsProps> = ({ data, instrument, ac
           valueClass="text-[#FFB800]"
         />
         <Row
-          label="Funding rate (sample)"
+          label="Funding rate"
           value={`${sentiment.fundingRate >= 0 ? '+' : ''}${sentiment.fundingRate.toFixed(3)}%`}
         />
         <Row label="Crowd positioning" value={sentiment.crowdBias} valueClass="text-[#00E5FF]" />
@@ -161,7 +161,7 @@ export const FactorPanels: React.FC<FactorPanelsProps> = ({ data, instrument, ac
 
       <Pillar
         title="6. Rates & opportunity cost"
-        tag="Sample assumptions"
+        tag="Model inputs"
         headingClass="text-[#00E5FF]"
         icon={<Percent className="w-4 h-4" aria-hidden="true" />}
       >

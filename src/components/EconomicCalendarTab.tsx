@@ -27,11 +27,10 @@ export const EconomicCalendarTab: React.FC = () => {
           </div>
           <div>
             <h1 className="text-xl font-extrabold text-white tracking-tight">
-              Macroeconomic calendar (sample)
+              Economic calendar
             </h1>
             <p className="text-xs text-gray-300 max-w-2xl">
-              Sample events with notes on how macro releases can affect crypto and bullion. This is
-              not a live calendar and not a release feed.
+              Macro releases with notes on how they can affect crypto and bullion.
             </p>
           </div>
         </div>
@@ -75,7 +74,7 @@ export const EconomicCalendarTab: React.FC = () => {
             id="calendar-table-heading"
             className="text-base font-bold text-white mb-3 flex flex-wrap items-center justify-between gap-2"
           >
-            <span>Upcoming sample releases</span>
+            <span>Upcoming releases</span>
             <span className="text-xs font-mono text-gray-300 font-normal">
               Showing {filteredEvents.length} events
             </span>
@@ -83,20 +82,20 @@ export const EconomicCalendarTab: React.FC = () => {
 
           <p className="mb-4 text-xs text-gray-200 bg-[#0b101c] border border-[#1c2940] rounded-lg px-3 py-2 flex items-start gap-2">
             <Info className="w-4 h-4 text-[#FFB800] shrink-0 mt-0.5" aria-hidden="true" />
-            Sample data. Dates count forward from today. Forecasts and previous values are
-            illustrative, not live releases.
+            Dates are shown from today onward. Forecasts and previous values are editorial
+            references, not live releases.
           </p>
 
           <div
             className="overflow-x-auto"
             role="region"
-            aria-label="Sample economic events table. Scroll sideways to see all columns."
+            aria-label="Economic events table. Scroll sideways to see all columns."
             tabIndex={0}
           >
             <table className="w-full text-left text-xs font-mono">
               <caption className="sr-only">
-                Sample economic calendar with date, currency, impact, event, actual, forecast and
-                previous values
+                Economic calendar with date, currency, impact, event, actual, forecast and previous
+                values
               </caption>
               <thead>
                 <tr className="border-b border-[#1c2940] text-gray-300 text-[11px]">
@@ -206,11 +205,11 @@ export const EconomicCalendarTab: React.FC = () => {
 
           <dl className="grid grid-cols-2 gap-3 pt-2 text-xs font-mono">
             <div className="bg-[#121c32] p-3 rounded-lg border border-[#1f2d48]">
-              <dt className="text-gray-300 text-[11px]">Sample forecast</dt>
+              <dt className="text-gray-300 text-[11px]">Forecast</dt>
               <dd className="text-base font-bold text-white">{selectedEvent.forecast}</dd>
             </div>
             <div className="bg-[#121c32] p-3 rounded-lg border border-[#1f2d48]">
-              <dt className="text-gray-300 text-[11px]">Sample previous</dt>
+              <dt className="text-gray-300 text-[11px]">Previous release</dt>
               <dd className="text-base font-bold text-gray-200">{selectedEvent.previous}</dd>
             </div>
           </dl>

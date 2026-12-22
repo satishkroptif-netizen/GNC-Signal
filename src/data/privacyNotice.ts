@@ -37,7 +37,7 @@ export const PRIVACY_NOTICE: Record<'en' | 'hi', NoticeContent> = {
       {
         heading: '1. Who we are',
         paragraphs: [
-          'GnC Signal is an educational demo terminal for crypto and precious-metal market analysis. We decide why and how personal data is used, so we are a Data Fiduciary under the Digital Personal Data Protection Act, 2023 (DPDP Act).',
+          'GnC Signal is an educational market analysis terminal for crypto and precious metals. We decide why and how personal data is used, so we are a Data Fiduciary under the Digital Personal Data Protection Act, 2023 (DPDP Act).',
           'The app runs fully in your browser. We do not operate a server that stores your personal data.',
         ],
       },
@@ -46,18 +46,18 @@ export const PRIVACY_NOTICE: Record<'en' | 'hi', NoticeContent> = {
         paragraphs: ['We collect only the data needed for the purposes below:'],
         items: [
           'Full name — only if you create an account.',
-          'Email address — only if you create an account; used for the simulated email verification step.',
+          'Email address — only if you create an account; used for the verification step.',
           'Phone number — only if you create an account; shown in your profile.',
-          'Verification code (OTP) — generated inside your browser for the demo signup. It is not emailed and is not stored.',
-          'App settings — the list of verdicts you opened and your simulated trading-bot positions. These are saved in your browser storage only after you consent.',
+          'Verification code (OTP) — generated inside your browser for signup. It is not emailed and is not stored.',
+          'App settings — the list of verdicts you opened and your paper-trading bot positions. These are saved in your browser storage only after you consent.',
           'Consent record — your choice (accepted or declined) and the time you made it. This is saved so we can honour your choice.',
         ],
       },
       {
         heading: '3. Data we do not collect',
         items: [
-          'No password. This demo has no password field and never stores one.',
-          'No payment or card data. VIP access is a demo switch; no money is taken.',
+          'No password. The signup and login forms do not ask for a password and never store one.',
+          'No payment or card data. VIP access is an access tier; we do not collect payment details.',
           'No government ID, address, location or biometric data.',
           'No analytics, advertising pixels or tracking cookies of our own.',
         ],
@@ -65,9 +65,9 @@ export const PRIVACY_NOTICE: Record<'en' | 'hi', NoticeContent> = {
       {
         heading: '4. Why we use your data (purposes)',
         items: [
-          'To create and show your account, and to run the simulated OTP verification.',
+          'To create and show your account, and to run the browser verification step.',
           'To count your free verdict views and remember your preferences.',
-          'To save and show your simulated bot positions on this device.',
+          'To save and show your paper-trading positions on this device.',
           'To show market prices, the Fear & Greed index and charts.',
         ],
         paragraphs: [
@@ -95,9 +95,9 @@ export const PRIVACY_NOTICE: Record<'en' | 'hi', NoticeContent> = {
         ],
       },
       {
-        heading: '7. Derived and simulated data',
+        heading: '7. Derived, fallback and model data',
         paragraphs: [
-          'Spot Gold, Spot Silver and Spot Platinum prices are calculated from PAXG/USDT (gold token) prices and are marked "Derived". Macro inputs (10-year yield, rate cycle, inflation) are fixed sample assumptions. News headlines and the economic calendar are sample content. Candles are fetched live from Binance; if the feed fails, the app falls back to clearly marked simulated candles.',
+          'Spot Gold, Spot Silver and Spot Platinum prices are calculated from PAXG/USDT (gold token) prices and are marked "Derived". Macro inputs (10-year yield, rate cycle, inflation, funding rate and order flow) are model assumptions. Market headlines and the economic calendar are editorial content. Live Binance candles are used for verdicts; if the feed fails, the app uses clearly marked fallback candles.',
         ],
       },
       {
@@ -137,15 +137,15 @@ export const PRIVACY_NOTICE: Record<'en' | 'hi', NoticeContent> = {
       {
         heading: '1. हम कौन हैं',
         paragraphs: [
-          'GnC Signal क्रिप्टो और कीमती धातुओं की बाजार विश्लेषण के लिए एक शैक्षिक डेमो टर्मिनल है। डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 (DPDP Act) के तहत हम डेटा फिड्यूशियरी हैं। ऐप पूरी तरह आपके ब्राउज़र में चलता है; हमारा कोई सर्वर आपका डेटा संग्रहीत नहीं करता।',
+          'GnC Signal क्रिप्टो और कीमती धातुओं के बाजार विश्लेषण के लिए एक शैक्षिक टर्मिनल है। डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 (DPDP Act) के तहत हम डेटा फिड्यूशियरी हैं। ऐप पूरी तरह आपके ब्राउज़र में चलता है; हमारा कोई सर्वर आपका डेटा संग्रहीत नहीं करता।',
         ],
       },
       {
         heading: '2. हम कौन सा डेटा एकत्र करते हैं',
         items: [
           'पूरा नाम, ईमेल पता और फ़ोन नंबर — केवल खाता बनाने पर।',
-          'सत्यापन कोड (OTP) — डेमो साइनअप के लिए आपके ब्राउज़र में बनता है, ईमेल नहीं होता और संग्रहीत नहीं होता।',
-          'ऐप सेटिंग्स — आपके देखे गए वर्डिक्ट और सिम्युलेटेड बॉट पोज़िशन, केवल आपकी सहमति के बाद ब्राउज़र स्टोरेज में सहेजे जाते हैं।',
+          'सत्यापन कोड (OTP) — साइनअप के लिए आपके ब्राउज़र में बनता है, ईमेल नहीं होता और संग्रहीत नहीं होता।',
+          'ऐप सेटिंग्स — आपके देखे गए वर्डिक्ट और पेपर-ट्रेडिंग बॉट पोज़िशन, केवल आपकी सहमति के बाद ब्राउज़र स्टोरेज में सहेजे जाते हैं।',
           'सहमति रिकॉर्ड — आपका चयन और समय, ताकि हम आपके चयन का सम्मान कर सकें।',
         ],
       },
@@ -159,7 +159,7 @@ export const PRIVACY_NOTICE: Record<'en' | 'hi', NoticeContent> = {
       {
         heading: '4. उपयोग का उद्देश्य',
         paragraphs: [
-          'खाता बनाना और दिखाना, सिम्युलेटेड OTP सत्यापन, मुफ़्त वर्डिक्ट गिनती, सेटिंग्स सहेजना और बाजार डेटा दिखाना। हम आपका डेटा नहीं बेचते और मार्केटिंग के लिए साझा नहीं करते।',
+          'खाता बनाना और दिखाना, ब्राउज़र सत्यापन, मुफ़्त वर्डिक्ट गिनती, सेटिंग्स सहेजना और बाजार डेटा दिखाना। हम आपका डेटा नहीं बेचते और मार्केटिंग के लिए साझा नहीं करते।',
         ],
       },
       {

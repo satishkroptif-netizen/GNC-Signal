@@ -3,8 +3,8 @@ import { BotPosition, BotMetrics, Timeframe } from '../types';
 const INITIAL_BALANCE = 50000;
 
 /**
- * Pre-seeded closed paper trades for the demo journal. These are sample history, not real trades.
- * No open positions are seeded: live prices move away from sample levels and would close them at once.
+ * Pre-seeded closed paper trades for the history journal. These are illustrative records, not real trades.
+ * No open positions are seeded: seeded levels would close at once against live prices.
  * Open positions come from the "Bot trade" and "Test trade" actions.
  */
 export const INITIAL_BOT_POSITIONS: BotPosition[] = [

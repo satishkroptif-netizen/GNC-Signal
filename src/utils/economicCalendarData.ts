@@ -1,6 +1,6 @@
 import { EconomicEvent } from '../types';
 
-/** Formats a date that is N days from today, so the sample calendar never shows past dates. */
+/** Formats a date that is N days from today, so the calendar never shows past dates. */
 function dateInDays(daysFromNow: number): string {
   const date = new Date();
   date.setDate(date.getDate() + daysFromNow);
@@ -8,8 +8,8 @@ function dateInDays(daysFromNow: number): string {
 }
 
 /**
- * Sample economic calendar. These are illustrative events, not a live calendar.
- * Dates are generated relative to today. The UI labels this as sample data.
+ * Illustrative economic calendar. These are editorial events, not a live release feed.
+ * Dates are generated relative to today.
  */
 export const ECONOMIC_EVENTS: EconomicEvent[] = [
   {

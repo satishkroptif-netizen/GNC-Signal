@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import { Timeframe, TimeframeVerdict } from '../types';
 import { useVerdict } from '../hooks/useVerdict';
-import { getSampleNews } from '../services/newsApi';
+import { getEditorialHeadlines } from '../services/newsApi';
 import { VerdictCard } from './verdict/VerdictCard';
 import { FactorPanels } from './verdict/FactorPanels';
 import { NewsPanel } from './verdict/NewsPanel';
@@ -32,7 +32,7 @@ export const VerdictTerminal: React.FC = () => {
     setDxyInput,
   } = useApp();
 
-  const news = useMemo(() => getSampleNews(), []);
+  const news = useMemo(() => getEditorialHeadlines(), []);
   const activeTf = activeTimeframe;
   const { verdict: verdictData, candleSummary, liveTimeframes } = useVerdict(
     selectedInstrument,
@@ -61,10 +61,10 @@ export const VerdictTerminal: React.FC = () => {
     candleSummary === 'live'
       ? 'Live Binance candles (all timeframes)'
       : candleSummary === 'mixed'
-      ? `Mixed candles: ${liveTimeframes} of 4 timeframes live, others simulated`
+      ? `Mixed candles: ${liveTimeframes} of 4 timeframes live, others fallback`
       : candleSummary === 'loading'
       ? 'Loading candles…'
-      : 'Simulated candles (live candle feed unavailable)';
+      : 'Fallback candles (live candle feed unavailable)';
 
   return (
     <div className="space-y-6 max-w-[1720px] mx-auto pb-12">
@@ -86,7 +86,7 @@ export const VerdictTerminal: React.FC = () => {
               </span>
             </div>
             <p className="text-xs text-gray-300 mt-0.5">
-              Educational analysis. Not investment advice. Some inputs are sample data.
+              Multi-timeframe analysis. Not investment advice. Model inputs are labelled.
             </p>
           </div>
         </div>
@@ -96,7 +96,7 @@ export const VerdictTerminal: React.FC = () => {
             <div className="text-xs font-semibold text-gray-200 flex items-center gap-1.5">
               <span>Access level:</span>
               <strong className={isVip ? 'text-[#FFB800]' : 'text-white'}>
-                {isVip ? 'VIP (demo, unlimited)' : 'Free tier'}
+                {isVip ? 'VIP (unlimited)' : 'Free tier'}
               </strong>
             </div>
             <div className="text-[11px] text-gray-300 font-mono">
@@ -117,15 +117,15 @@ export const VerdictTerminal: React.FC = () => {
               className="bg-gradient-to-r from-[#FFB800] to-[#FF9100] text-black font-bold text-xs px-3 py-2 rounded-lg shadow-md hover:brightness-110 flex items-center gap-1.5 transition-all"
             >
               <Crown className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Demo VIP pass</span>
+              <span>Upgrade to VIP</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={resetVerdictAccessCounter}
-            aria-label="Demo: reset free verdict counter"
-            title="Demo: reset free verdict counter"
+            aria-label="Reset free verdict counter"
+            title="Reset free verdict counter"
             className="p-2 text-gray-300 hover:text-white bg-[#19243b] rounded-lg border border-[#293c60]"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -231,7 +231,7 @@ export const VerdictTerminal: React.FC = () => {
                 >
                   {activeTfData.klineSource === 'live'
                     ? 'This timeframe: live Binance candles'
-                    : 'This timeframe: simulated candles'}
+                    : 'This timeframe: fallback candles'}
                 </span>
 
                 <div className="flex items-center gap-2 bg-[#121c32] px-3 py-1.5 rounded-xl border border-[#21314f] text-xs">
@@ -261,14 +261,14 @@ export const VerdictTerminal: React.FC = () => {
                 <strong className="text-gray-200">Candle feed:</strong> {candleSummaryText}.
               </p>
               <p>
-                <strong className="text-gray-200">Sample inputs:</strong> 10-year yield, rate cycle,
-                inflation, funding rate and order flow are fixed demo values. DXY is a manual input
-                shared by the chart and this panel.
+                <strong className="text-gray-200">Model assumptions:</strong> 10-year yield, rate
+                cycle, inflation, funding rate and order flow use fixed model values. DXY is a
+                manual input shared by the chart and this panel.
               </p>
               <p>
                 <strong className="text-gray-200">Fear &amp; Greed index:</strong>{' '}
                 {fearAndGreed.isFallback
-                  ? `sample fallback value (${fearAndGreed.value}) because the live fetch failed`
+                  ? `offline fallback value (${fearAndGreed.value}); live fetch unavailable`
                   : `live value (${fearAndGreed.value})`}
                 .
               </p>
