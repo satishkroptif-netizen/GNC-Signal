@@ -4,6 +4,9 @@ export type SignalVerdict = 'BUY' | 'SELL' | 'NEUTRAL';
 
 export type AssetCategory = 'crypto' | 'metal';
 
+/** Where an instrument's price comes from. 'derived' = calculated from another market. */
+export type PriceSource = 'live' | 'derived' | 'sample';
+
 export interface Instrument {
   symbol: string;           // e.g. BTCUSDT, PAXGUSDT
   displaySymbol: string;    // e.g. BTC/USDT, PAXG/USDT (Gold)
@@ -17,7 +20,19 @@ export interface Instrument {
   tradingViewSymbol: string;// e.g. BINANCE:BTCUSDT, BINANCE:PAXGUSDT, TVC:GOLD
   baseAsset: string;
   quoteAsset: string;
+  priceSource?: PriceSource;
 }
+
+export interface Kline {
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export type KlineSource = 'live' | 'simulated';
 
 export interface TechnicalIndicators {
   ema10: number;
@@ -73,6 +88,7 @@ export interface TimeframeVerdict {
   sentiment: SentimentAnalysis;
   summary: string;
   reasons: string[];
+  klineSource: KlineSource;
 }
 
 export interface FullInstrumentVerdict {
@@ -153,7 +169,6 @@ export interface UserAccount {
   name: string;
   email: string;
   phone: string;
-  password?: string;
   isVerified: boolean;
   memberTier: 'free' | 'vip';
   createdAt: number;

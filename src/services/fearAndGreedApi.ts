@@ -2,6 +2,8 @@ export interface FearAndGreedData {
   value: number;
   classification: string;
   timestamp: string;
+  /** True when the live fetch failed and the value is a sample fallback. */
+  isFallback?: boolean;
 }
 
 export async function fetchFearAndGreed(): Promise<FearAndGreedData> {
@@ -22,6 +24,7 @@ export async function fetchFearAndGreed(): Promise<FearAndGreedData> {
   return {
     value: 68,
     classification: 'Greed',
-    timestamp: String(Math.floor(Date.now() / 1000))
+    timestamp: String(Math.floor(Date.now() / 1000)),
+    isFallback: true,
   };
 }

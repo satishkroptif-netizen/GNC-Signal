@@ -1,7 +1,18 @@
 import { Instrument } from '../types';
 
+/**
+ * Metal instruments are calculated from the gold token (PAXG/USDT) price.
+ * Key = instrument symbol, value = multiplier applied to the gold price.
+ * Values marked as derived in the UI.
+ */
+export const METAL_DERIVED_FROM_GOLD: Record<string, number> = {
+  XAUUSDT: 1,
+  XAGUSDT: 1 / 84,
+  XPTUSD: 0.345,
+};
+
 export const INITIAL_INSTRUMENTS: Instrument[] = [
-  // Crypto majors (exact live Binance baseline)
+  // Crypto majors (sample baseline until the live feed connects)
   {
     symbol: 'BTCUSDT',
     displaySymbol: 'BTC / USDT',
@@ -14,7 +25,8 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     volume24h: 1362000000,
     tradingViewSymbol: 'BINANCE:BTCUSDT',
     baseAsset: 'BTC',
-    quoteAsset: 'USDT'
+    quoteAsset: 'USDT',
+    priceSource: 'sample',
   },
   {
     symbol: 'ETHUSDT',
@@ -28,7 +40,8 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     volume24h: 856000000,
     tradingViewSymbol: 'BINANCE:ETHUSDT',
     baseAsset: 'ETH',
-    quoteAsset: 'USDT'
+    quoteAsset: 'USDT',
+    priceSource: 'sample',
   },
   {
     symbol: 'SOLUSDT',
@@ -42,9 +55,10 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     volume24h: 220000000,
     tradingViewSymbol: 'BINANCE:SOLUSDT',
     baseAsset: 'SOL',
-    quoteAsset: 'USDT'
+    quoteAsset: 'USDT',
+    priceSource: 'sample',
   },
-  // Metal Instruments: PAXG (Paxos Gold - 1:1 Physical Gold oz on Binance) & Synthetic Metal Pairs
+  // Metal instruments: PAXG is a live Binance pair. XAU, XAG and XPT are derived from it.
   {
     symbol: 'PAXGUSDT',
     displaySymbol: 'PAXG / USDT (Gold 1oz)',
@@ -57,12 +71,13 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     volume24h: 14620000,
     tradingViewSymbol: 'BINANCE:PAXGUSDT',
     baseAsset: 'PAXG',
-    quoteAsset: 'USDT'
+    quoteAsset: 'USDT',
+    priceSource: 'sample',
   },
   {
     symbol: 'XAUUSDT',
     displaySymbol: 'XAU / USD (Spot Gold)',
-    name: 'Spot Gold Ounce',
+    name: 'Spot Gold Ounce (derived from PAXG)',
     category: 'metal',
     price: 4106.57,
     change24h: 1.31,
@@ -71,21 +86,23 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     volume24h: 450000000,
     tradingViewSymbol: 'TVC:GOLD',
     baseAsset: 'XAU',
-    quoteAsset: 'USD'
+    quoteAsset: 'USD',
+    priceSource: 'derived',
   },
   {
     symbol: 'XAGUSDT',
     displaySymbol: 'XAG / USD (Spot Silver)',
-    name: 'Spot Silver Ounce',
+    name: 'Spot Silver Ounce (derived from gold ÷ 84)',
     category: 'metal',
     price: 48.88,
     change24h: 1.85,
-    high24h: 49.50,
-    low24h: 47.90,
+    high24h: 49.5,
+    low24h: 47.9,
     volume24h: 190000000,
     tradingViewSymbol: 'TVC:SILVER',
     baseAsset: 'XAG',
-    quoteAsset: 'USD'
+    quoteAsset: 'USD',
+    priceSource: 'derived',
   },
   {
     symbol: 'BNBUSDT',
@@ -99,7 +116,8 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     volume24h: 102000000,
     tradingViewSymbol: 'BINANCE:BNBUSDT',
     baseAsset: 'BNB',
-    quoteAsset: 'USDT'
+    quoteAsset: 'USDT',
+    priceSource: 'sample',
   },
   {
     symbol: 'XRPUSDT',
@@ -113,7 +131,8 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     volume24h: 194000000,
     tradingViewSymbol: 'BINANCE:XRPUSDT',
     baseAsset: 'XRP',
-    quoteAsset: 'USDT'
+    quoteAsset: 'USDT',
+    priceSource: 'sample',
   },
   {
     symbol: 'DOGEUSDT',
@@ -127,7 +146,8 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     volume24h: 51900000,
     tradingViewSymbol: 'BINANCE:DOGEUSDT',
     baseAsset: 'DOGE',
-    quoteAsset: 'USDT'
+    quoteAsset: 'USDT',
+    priceSource: 'sample',
   },
   {
     symbol: 'AVAXUSDT',
@@ -141,7 +161,8 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     volume24h: 43390000,
     tradingViewSymbol: 'BINANCE:AVAXUSDT',
     baseAsset: 'AVAX',
-    quoteAsset: 'USDT'
+    quoteAsset: 'USDT',
+    priceSource: 'sample',
   },
   {
     symbol: 'LINKUSDT',
@@ -155,12 +176,13 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     volume24h: 24950000,
     tradingViewSymbol: 'BINANCE:LINKUSDT',
     baseAsset: 'LINK',
-    quoteAsset: 'USDT'
+    quoteAsset: 'USDT',
+    priceSource: 'sample',
   },
   {
     symbol: 'XPTUSD',
     displaySymbol: 'PLAT / USD (Platinum)',
-    name: 'Spot Platinum',
+    name: 'Spot Platinum (derived from gold × 0.345)',
     category: 'metal',
     price: 1416.75,
     change24h: 0.65,
@@ -169,6 +191,7 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     volume24h: 75000000,
     tradingViewSymbol: 'TVC:PLATINUM',
     baseAsset: 'XPT',
-    quoteAsset: 'USD'
-  }
+    quoteAsset: 'USD',
+    priceSource: 'derived',
+  },
 ];

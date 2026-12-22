@@ -8,109 +8,140 @@ import { PerformanceTab } from './components/PerformanceTab';
 import { EconomicCalendarTab } from './components/EconomicCalendarTab';
 import { AuthTabs } from './components/AuthTabs';
 import { ToastContainer } from './components/ToastContainer';
-import { 
-  Search, 
-  Activity, 
-  BarChart2, 
-  Calendar, 
-  User as UserIcon,
-  Crown
-} from 'lucide-react';
+import { PrivacyBanner } from './components/PrivacyBanner';
+import { PrivacyNotice } from './components/PrivacyNotice';
+import { Search, Activity, BarChart2, Calendar, User as UserIcon, Crown, Shield } from 'lucide-react';
 
 export const AppContent: React.FC = () => {
-  const { activeTab, setActiveTab, user, viewedVerdictSymbols, maxFreeVerdicts } = useApp();
+  const { activeTab, setActiveTab, user, viewedVerdictSymbols, maxFreeVerdicts, feedStatus } = useApp();
   const isVip = user?.memberTier === 'vip';
   const freeRemaining = Math.max(0, maxFreeVerdicts - viewedVerdictSymbols.length);
 
-  return (
-    <div className="min-h-screen flex flex-col bg-[#080B11] text-[#E0E6ED] selection:bg-[#2962FF] selection:text-white pb-14 sm:pb-0">
-      {/* 1. Live Ribbon displaying live prices of Binance listed instruments through Binance free API */}
-      <LiveRibbon />
+  const bottomTabs = [
+    { key: 'search' as const, label: 'Search', icon: <Search className="w-4 h-4" aria-hidden="true" /> },
+    { key: 'verdict' as const, label: 'Verdict', icon: <Activity className="w-4 h-4" aria-hidden="true" /> },
+    { key: 'performance' as const, label: 'Bot', icon: <BarChart2 className="w-4 h-4" aria-hidden="true" /> },
+    { key: 'calendar' as const, label: 'Calendar', icon: <Calendar className="w-4 h-4" aria-hidden="true" /> },
+  ];
 
-      {/* 2 & 4. Navbar with Tabs and Search */}
+  return (
+    <div className="min-h-screen flex flex-col bg-[#080B11] text-[#E0E6ED] selection:bg-[#2962FF] selection:text-white pb-16 sm:pb-0">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#2962FF] focus:text-white focus:text-sm focus:font-bold"
+      >
+        Skip to main content
+      </a>
+
+      <LiveRibbon />
       <Navbar />
 
-      {/* Main Content Area */}
-      <main className="flex-1 px-3 sm:px-6 py-4 sm:py-6">
+      <main id="main-content" tabIndex={-1} className="flex-1 px-3 sm:px-6 py-4 sm:py-6 focus:outline-none">
         {activeTab === 'search' && <SearchTab />}
         {activeTab === 'verdict' && <VerdictTerminal />}
         {activeTab === 'performance' && <PerformanceTab />}
         {activeTab === 'calendar' && <EconomicCalendarTab />}
         {activeTab === 'signup' && <AuthTabs initialMode="signup" />}
         {activeTab === 'login' && <AuthTabs initialMode="login" />}
+        {activeTab === 'privacy' && <PrivacyNotice />}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-[#162033] bg-[#0a0e17] py-6 px-4 sm:px-6 text-xs text-gray-400 mb-14 sm:mb-0">
-        <div className="max-w-[1720px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="border-t border-[#162033] bg-[#0a0e17] py-6 px-4 sm:px-6 text-xs text-gray-300">
+        <div className="max-w-[1720px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#00E676] animate-pulse" />
-            <span className="font-mono text-gray-300 font-semibold">GnC Signal v2.4</span>
+            <span
+              className={`w-2 h-2 rounded-full ${
+                feedStatus === 'live'
+                  ? 'bg-[#00E676]'
+                  : feedStatus === 'offline'
+                  ? 'bg-[#FF3366]'
+                  : 'bg-[#FFB800]'
+              }`}
+              aria-hidden="true"
+            />
+            <span className="font-mono text-gray-200 font-semibold">GnC Signal v2.5</span>
           </div>
 
-          <div className="text-[11px] text-gray-500">
-            © 2026 GnC Signal Terminal. Educational & Quantitative Analytics.
+          <p className="text-[11px] text-gray-300 max-w-xl">
+            Educational demo only. Not investment advice. No real trades or payments. Prices from
+            Binance; some values are simulated or derived and labelled in the app.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-4 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setActiveTab('privacy')}
+              aria-current={activeTab === 'privacy' ? 'page' : undefined}
+              className="text-[#00E5FF] hover:underline flex items-center gap-1 font-semibold"
+            >
+              <Shield className="w-3.5 h-3.5" aria-hidden="true" />
+              Privacy &amp; Data
+            </button>
+            <a href="mailto:privacy@gncsignal.com" className="text-gray-300 hover:text-white underline">
+              privacy@gncsignal.com
+            </a>
+            <span className="text-gray-400">© 2026 GnC Signal</span>
           </div>
         </div>
       </footer>
 
-      {/* Phone Compatible Native Bottom App Navigation Bar */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0b101c]/95 backdrop-blur-lg border-t border-[#1a253a] px-2 py-1.5 flex items-center justify-around shadow-2xl">
-        <button
-          onClick={() => setActiveTab('search')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-all ${
-            activeTab === 'search' ? 'text-[#2962FF]' : 'text-gray-400 hover:text-gray-200'
-          }`}
-        >
-          <Search className="w-4 h-4" />
-          <span className="text-[10px] font-semibold">Search</span>
-        </button>
+      {/* Mobile bottom navigation */}
+      <nav
+        className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0b101c]/95 backdrop-blur-lg border-t border-[#1a253a] px-2 py-1.5 flex items-center justify-around shadow-2xl"
+        aria-label="Mobile navigation"
+      >
+        {bottomTabs.map((tab) => {
+          const isActive = activeTab === tab.key;
+          const colorClass =
+            tab.key === 'search'
+              ? 'text-[#5B8CFF]'
+              : tab.key === 'verdict'
+              ? 'text-[#00E5FF]'
+              : tab.key === 'performance'
+              ? 'text-[#4ADE80]'
+              : 'text-[#FFB800]';
+          return (
+            <button
+              type="button"
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-all relative ${
+                isActive ? colorClass : 'text-gray-300 hover:text-white'
+              }`}
+            >
+              {tab.icon}
+              <span className="text-[11px] font-semibold">{tab.label}</span>
+              {tab.key === 'verdict' && !isVip && freeRemaining > 0 && (
+                <span
+                  className="absolute top-0 right-1.5 w-2 h-2 rounded-full bg-[#00E676]"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          );
+        })}
 
         <button
-          onClick={() => setActiveTab('verdict')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-all relative ${
-            activeTab === 'verdict' ? 'text-[#00E5FF]' : 'text-gray-400 hover:text-gray-200'
-          }`}
-        >
-          <Activity className="w-4 h-4" />
-          <span className="text-[10px] font-semibold">Verdict</span>
-          {!isVip && freeRemaining > 0 && (
-            <span className="absolute -top-1 right-2 w-2 h-2 rounded-full bg-[#00E676] animate-pulse" />
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab('performance')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-all ${
-            activeTab === 'performance' ? 'text-[#00E676]' : 'text-gray-400 hover:text-gray-200'
-          }`}
-        >
-          <BarChart2 className="w-4 h-4" />
-          <span className="text-[10px] font-semibold">Bot</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('calendar')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-all ${
-            activeTab === 'calendar' ? 'text-[#FFB800]' : 'text-gray-400 hover:text-gray-200'
-          }`}
-        >
-          <Calendar className="w-4 h-4" />
-          <span className="text-[10px] font-semibold">Calendar</span>
-        </button>
-
-        <button
+          type="button"
           onClick={() => setActiveTab(user ? 'signup' : 'login')}
+          aria-current={activeTab === 'login' || activeTab === 'signup' ? 'page' : undefined}
           className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-all ${
-            activeTab === 'login' || activeTab === 'signup' ? 'text-[#7C4DFF]' : 'text-gray-400 hover:text-gray-200'
+            activeTab === 'login' || activeTab === 'signup'
+              ? 'text-[#A78BFA]'
+              : 'text-gray-300 hover:text-white'
           }`}
         >
-          {isVip ? <Crown className="w-4 h-4 text-[#FFB800]" /> : <UserIcon className="w-4 h-4" />}
-          <span className="text-[10px] font-semibold">{user ? 'Account' : 'Login'}</span>
+          {isVip ? (
+            <Crown className="w-4 h-4 text-[#FFB800]" aria-hidden="true" />
+          ) : (
+            <UserIcon className="w-4 h-4" aria-hidden="true" />
+          )}
+          <span className="text-[11px] font-semibold">{user ? 'Account' : 'Login'}</span>
         </button>
-      </div>
+      </nav>
 
-      {/* Global Notifications Container */}
+      <PrivacyBanner />
       <ToastContainer />
     </div>
   );

@@ -1,18 +1,25 @@
-import { 
-  Timeframe, 
-  SignalVerdict, 
-  TechnicalIndicators, 
-  MacroAnalysis, 
-  SupplyDemandAnalysis, 
-  SentimentAnalysis, 
-  TimeframeVerdict, 
+import {
+  Timeframe,
+  SignalVerdict,
+  TechnicalIndicators,
+  MacroAnalysis,
+  SupplyDemandAnalysis,
+  SentimentAnalysis,
+  TimeframeVerdict,
   FullInstrumentVerdict,
-  Instrument
+  Instrument,
+  Kline,
 } from '../types';
 
-/**
- * Calculates Exponential Moving Average
- */
+/** Rounds a price to a sensible number of decimals for its size. */
+export function roundPrice(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  const abs = Math.abs(value);
+  const digits = abs >= 100 ? 2 : abs >= 1 ? 3 : 5;
+  return Number(value.toFixed(digits));
+}
+
+/** Exponential Moving Average. */
 export function calculateEMA(prices: number[], period: number): number {
   if (prices.length === 0) return 0;
   if (prices.length < period) {
@@ -26,9 +33,7 @@ export function calculateEMA(prices: number[], period: number): number {
   return ema;
 }
 
-/**
- * Calculates Average True Range (ATR)
- */
+/** Average True Range. */
 export function calculateATR(highs: number[], lows: number[], closes: number[], period = 14): number {
   if (highs.length < 2) return closes[0] ? closes[0] * 0.015 : 10;
   const trs: number[] = [];
@@ -46,12 +51,39 @@ export function calculateATR(highs: number[], lows: number[], closes: number[], 
   return trs.slice(-period).reduce((a, b) => a + b, 0) / period;
 }
 
-/**
- * Calculates simulated ADX with +DI and -DI
- */
-export function calculateADX(highs: number[], lows: number[], closes: number[], period = 14): { adx: number; diPlus: number; diMinus: number } {
+/** Wilder's Relative Strength Index (0-100). */
+export function calculateRSI(closes: number[], period = 14): number {
+  if (closes.length < period + 1) return 50;
+  let gainSum = 0;
+  let lossSum = 0;
+  for (let i = 1; i <= period; i++) {
+    const change = closes[i] - closes[i - 1];
+    if (change >= 0) gainSum += change;
+    else lossSum -= change;
+  }
+  let avgGain = gainSum / period;
+  let avgLoss = lossSum / period;
+
+  for (let i = period + 1; i < closes.length; i++) {
+    const change = closes[i] - closes[i - 1];
+    avgGain = (avgGain * (period - 1) + Math.max(change, 0)) / period;
+    avgLoss = (avgLoss * (period - 1) + Math.max(-change, 0)) / period;
+  }
+
+  if (avgLoss === 0) return avgGain === 0 ? 50 : 100;
+  const rs = avgGain / avgLoss;
+  return 100 - 100 / (1 + rs);
+}
+
+/** Directional Movement Index with +DI and -DI. */
+export function calculateADX(
+  highs: number[],
+  lows: number[],
+  closes: number[],
+  period = 14
+): { adx: number; diPlus: number; diMinus: number } {
   if (highs.length < period + 1) {
-    return { adx: 28.5, diPlus: 26.2, diMinus: 18.4 };
+    return { adx: 20, diPlus: 20, diMinus: 20 };
   }
   let plusDM = 0;
   let minusDM = 0;
@@ -74,39 +106,42 @@ export function calculateADX(highs: number[], lows: number[], closes: number[], 
 
   const diPlus = (plusDM / (trSum || 1)) * 100;
   const diMinus = (minusDM / (trSum || 1)) * 100;
-  const dx = Math.abs(diPlus - diMinus) / ((diPlus + diMinus) || 1) * 100;
+  const dx = (Math.abs(diPlus - diMinus) / (diPlus + diMinus || 1)) * 100;
   const adx = Math.min(Math.max(dx, 12), 65);
 
-  return { adx: Number(adx.toFixed(1)), diPlus: Number(diPlus.toFixed(1)), diMinus: Number(diMinus.toFixed(1)) };
+  return {
+    adx: Number(adx.toFixed(1)),
+    diPlus: Number(diPlus.toFixed(1)),
+    diMinus: Number(diMinus.toFixed(1)),
+  };
 }
 
 /**
- * Generates deterministic realistic candles based on current price and timeframe
+ * Fallback candles used only when the live Binance candle feed is not available.
+ * The caller marks these as simulated in the UI.
  */
-export function generateSyntheticKlines(currentPrice: number, timeframe: Timeframe, count = 50) {
+export function generateSyntheticKlines(currentPrice: number, timeframe: Timeframe, count = 60) {
   const config = {
-    '15m': { volatility: 0.0035, freq1: 0.85, freq2: 0.42, bias: 0.10 },
-    '1h':  { volatility: 0.007,  freq1: 0.48, freq2: 0.22, bias: 0.20 },
-    '4h':  { volatility: 0.015,  freq1: 0.28, freq2: 0.14, bias: 0.45 },
-    '1d':  { volatility: 0.028,  freq1: 0.15, freq2: 0.07, bias: 0.70 }
+    '15m': { volatility: 0.0035, freq1: 0.85, freq2: 0.42, bias: 0.1 },
+    '1h': { volatility: 0.007, freq1: 0.48, freq2: 0.22, bias: 0.2 },
+    '4h': { volatility: 0.015, freq1: 0.28, freq2: 0.14, bias: 0.45 },
+    '1d': { volatility: 0.028, freq1: 0.15, freq2: 0.07, bias: 0.7 },
   }[timeframe];
 
   const { volatility, freq1, freq2, bias } = config;
   const closes: number[] = [];
   const highs: number[] = [];
   const lows: number[] = [];
-  
+
   for (let i = 0; i < count; i++) {
     const wave = Math.sin(i * freq1) * volatility + Math.cos(i * freq2) * (volatility * 0.6);
     const trendProgress = ((i - count + 1) / count) * bias * volatility;
     const candleClose = currentPrice * (1 + wave + trendProgress);
-    const high = candleClose * (1 + volatility * 0.55);
-    const low = candleClose * (1 - volatility * 0.55);
     closes.push(candleClose);
-    highs.push(high);
-    lows.push(low);
+    highs.push(candleClose * (1 + volatility * 0.55));
+    lows.push(candleClose * (1 - volatility * 0.55));
   }
-  // Pin last close to exact current price
+  // Pin the last close to the current price.
   closes[closes.length - 1] = currentPrice;
   highs[highs.length - 1] = Math.max(currentPrice * 1.002, highs[highs.length - 1]);
   lows[lows.length - 1] = Math.min(currentPrice * 0.998, lows[lows.length - 1]);
@@ -114,18 +149,25 @@ export function generateSyntheticKlines(currentPrice: number, timeframe: Timefra
   return { closes, highs, lows };
 }
 
+const MIN_REAL_CANDLES = 30;
+
 /**
- * Computes the complete multi-factor verdict for an instrument
+ * Computes the multi-factor verdict for an instrument.
+ * Uses real OHLC candles when given; otherwise falls back to simulated candles
+ * and marks that timeframe with klineSource = 'simulated'.
+ *
+ * Macro inputs (10Y yield, rate cycle, inflation) are fixed sample assumptions.
+ * DXY is a manual input shared by all views.
  */
 export function generateVerdictForInstrument(
   instrument: Instrument,
   fearAndGreedScore = 68,
-  dxyValue = 104.2
+  dxyValue = 104.2,
+  klines?: Partial<Record<Timeframe, Kline[]>>
 ): FullInstrumentVerdict {
   const isMetal = instrument.category === 'metal';
   const price = instrument.price;
 
-  // Global Macro state
   const macro: MacroAnalysis = {
     fedPolicy: dxyValue > 105 ? 'HAWKISH' : dxyValue < 103.5 ? 'DOVISH' : 'NEUTRAL',
     interestRateTrend: 'CUT',
@@ -134,67 +176,86 @@ export function generateVerdictForInstrument(
     dxyValue,
     yield10Y: 4.28,
     realYieldStatus: dxyValue > 104 ? 'POSITIVE_RISING' : 'NEGATIVE',
-    opportunityCostLevel: isMetal ? (dxyValue < 104 ? 'FAVORABLE_METALS_CRYPTO' : 'MODERATE') : 'FAVORABLE_METALS_CRYPTO'
+    opportunityCostLevel: isMetal
+      ? dxyValue < 104
+        ? 'FAVORABLE_METALS_CRYPTO'
+        : 'MODERATE'
+      : 'FAVORABLE_METALS_CRYPTO',
   };
 
   const sentiment: SentimentAnalysis = {
     fearAndGreedIndex: fearAndGreedScore,
-    fearAndGreedClassification: fearAndGreedScore > 75 ? 'Extreme Greed' : fearAndGreedScore > 55 ? 'Greed' : fearAndGreedScore < 25 ? 'Extreme Fear' : fearAndGreedScore < 45 ? 'Fear' : 'Neutral',
-    fundingRate: isMetal ? 0.005 : (instrument.change24h > 0 ? 0.012 : -0.004),
+    fearAndGreedClassification:
+      fearAndGreedScore > 75
+        ? 'Extreme Greed'
+        : fearAndGreedScore > 55
+        ? 'Greed'
+        : fearAndGreedScore < 25
+        ? 'Extreme Fear'
+        : fearAndGreedScore < 45
+        ? 'Fear'
+        : 'Neutral',
+    fundingRate: isMetal ? 0.005 : instrument.change24h > 0 ? 0.012 : -0.004,
     speculationScore: isMetal ? 42 : Math.min(Math.round(fearAndGreedScore * 1.1), 95),
-    crowdBias: fearAndGreedScore > 70 ? 'EXTREME_LONG' : fearAndGreedScore < 30 ? 'EXTREME_SHORT' : 'BALANCED'
+    crowdBias: fearAndGreedScore > 70 ? 'EXTREME_LONG' : fearAndGreedScore < 30 ? 'EXTREME_SHORT' : 'BALANCED',
   };
 
   const supplyDemand: SupplyDemandAnalysis = {
     orderImbalanceRatio: instrument.change24h >= 0 ? 1.34 : 0.78,
     institutionalFlow: instrument.change24h >= 0 ? 'ACCUMULATION' : 'DISTRIBUTION',
     volumeDelta24h: instrument.volume24h * (instrument.change24h >= 0 ? 0.12 : -0.09),
-    marketDepthScore: 78
+    marketDepthScore: 78,
   };
 
-  // 1-Hour Higher Timeframe Trend reference
-  const trend1h: 'BULLISH' | 'BEARISH' | 'CONSOLIDATING' = 
+  const trend1h: 'BULLISH' | 'BEARISH' | 'CONSOLIDATING' =
     instrument.change24h > 1.5 ? 'BULLISH' : instrument.change24h < -1.5 ? 'BEARISH' : 'CONSOLIDATING';
 
   const timeframes: Timeframe[] = ['15m', '1h', '4h', '1d'];
-  const tfVerdicts: Record<Timeframe, TimeframeVerdict> = {} as any;
+  const tfVerdicts = {} as Record<Timeframe, TimeframeVerdict>;
 
   timeframes.forEach((tf) => {
-    const { closes, highs, lows } = generateSyntheticKlines(price, tf);
+    const realCandles = klines?.[tf];
+    const useRealCandles = Boolean(realCandles && realCandles.length >= MIN_REAL_CANDLES);
+
+    const series = useRealCandles && realCandles
+      ? {
+          closes: realCandles.map((k) => k.close),
+          highs: realCandles.map((k) => k.high),
+          lows: realCandles.map((k) => k.low),
+        }
+      : generateSyntheticKlines(price, tf);
+
+    const { closes, highs, lows } = series;
     const ema10 = calculateEMA(closes, 10);
     const ema30 = calculateEMA(closes, 30);
     const atr = calculateATR(highs, lows, closes, 14);
     const { adx, diPlus, diMinus } = calculateADX(highs, lows, closes, 14);
+    const rsi = calculateRSI(closes, 14);
 
-    const rsi = Math.min(Math.max(50 + (instrument.change24h * 2.8) + (ema10 > ema30 ? 6 : -6), 25), 82);
-    const supportLevel = Math.round((price - atr * 2.2) * 100) / 100;
-    const resistanceLevel = Math.round((price + atr * 2.2) * 100) / 100;
+    const supportLevel = roundPrice(price - atr * 2.2);
+    const resistanceLevel = roundPrice(price + atr * 2.2);
 
     const technicals: TechnicalIndicators = {
-      ema10: Number(ema10.toFixed(2)),
-      ema30: Number(ema30.toFixed(2)),
+      ema10: roundPrice(ema10),
+      ema30: roundPrice(ema30),
       adx,
       diPlus,
       diMinus,
-      atr: Number(atr.toFixed(2)),
+      atr: roundPrice(atr),
       trend1h,
       rsi: Number(rsi.toFixed(1)),
       supportLevel,
-      resistanceLevel
+      resistanceLevel,
     };
 
-    // Evaluate Multi-factor score with authentic timeframe-specific weighting
-    let score = 0; // -100 to +100
+    // Scores range from roughly -100 to +100.
+    // Trend and supply/demand weights differ per timeframe.
+    let score = 0;
 
-    // Timeframe-specific multiplier weights:
-    // 15m: 80% micro-technicals, 20% macro
-    // 1h:  60% technicals, 20% trend, 20% macro
-    // 4h:  40% technicals, 30% trend, 30% macro
-    // 1d:  20% technicals, 40% macro, 40% structural flow
     const tfTechWeight = tf === '15m' ? 1.4 : tf === '1h' ? 1.0 : tf === '4h' ? 0.7 : 0.4;
     const tfMacroWeight = tf === '15m' ? 0.3 : tf === '1h' ? 0.7 : tf === '4h' ? 1.1 : 1.6;
 
-    // 1. Technical EMA 10 & 30
+    // 1. EMA 10 / 30 cross
     if (ema10 > ema30) {
       score += Math.round(25 * tfTechWeight);
       if (price > ema10) score += Math.round(10 * tfTechWeight);
@@ -203,7 +264,7 @@ export function generateVerdictForInstrument(
       if (price < ema10) score -= Math.round(10 * tfTechWeight);
     }
 
-    // 2. ADX Trend Strength
+    // 2. ADX trend strength
     if (adx > 25) {
       if (diPlus > diMinus) score += Math.round(15 * tfTechWeight);
       else score -= Math.round(15 * tfTechWeight);
@@ -211,11 +272,11 @@ export function generateVerdictForInstrument(
       score = Math.round(score * 0.75);
     }
 
-    // 3. Trend confirmation
+    // 3. 24h trend confirmation
     if (trend1h === 'BULLISH') score += 12;
     else if (trend1h === 'BEARISH') score -= 12;
 
-    // 4. Macro & DXY
+    // 4. Macro and DXY
     if (macro.dxyStrength === 'WEAKENING') {
       score += Math.round((isMetal ? 22 : 14) * tfMacroWeight);
     } else if (macro.dxyStrength === 'STRENGTHENING') {
@@ -229,19 +290,19 @@ export function generateVerdictForInstrument(
       score -= Math.round((isMetal ? 8 : 14) * (tf === '15m' ? 1.2 : 0.8));
     }
 
-    // 6. Supply & Demand
-    if (supplyDemand.institutionalFlow === 'ACCUMULATION') score += Math.round(12 * (tf === '1d' || tf === '4h' ? 1.4 : 0.8));
-    else score -= Math.round(12 * (tf === '1d' || tf === '4h' ? 1.4 : 0.8));
+    // 6. Supply and demand
+    if (supplyDemand.institutionalFlow === 'ACCUMULATION') {
+      score += Math.round(12 * (tf === '1d' || tf === '4h' ? 1.4 : 0.8));
+    } else {
+      score -= Math.round(12 * (tf === '1d' || tf === '4h' ? 1.4 : 0.8));
+    }
 
-    // Determine Final Signal Verdict
     let verdict: SignalVerdict = 'NEUTRAL';
     if (score >= 20) verdict = 'BUY';
     else if (score <= -20) verdict = 'SELL';
 
     const confidence = Math.min(Math.max(Math.abs(Math.round(score * 0.85)) + 22, 52), 94);
 
-    // Stop Loss and Take Profit calculated using dynamic ATR
-    // ATR multiplier: 1.4x for 15m, 1.8x for 1h, 2.2x for 4h, 2.8x for 1d
     const slMultiplier = tf === '15m' ? 1.4 : tf === '1h' ? 1.8 : tf === '4h' ? 2.2 : 2.8;
     const tp1Multiplier = slMultiplier * 1.5;
     const tp2Multiplier = slMultiplier * 2.6;
@@ -251,18 +312,13 @@ export function generateVerdictForInstrument(
     let takeProfit2 = 0;
 
     if (verdict === 'BUY') {
-      stopLoss = Number((price - (atr * slMultiplier)).toFixed(2));
-      takeProfit1 = Number((price + (atr * tp1Multiplier)).toFixed(2));
-      takeProfit2 = Number((price + (atr * tp2Multiplier)).toFixed(2));
+      stopLoss = roundPrice(price - atr * slMultiplier);
+      takeProfit1 = roundPrice(price + atr * tp1Multiplier);
+      takeProfit2 = roundPrice(price + atr * tp2Multiplier);
     } else if (verdict === 'SELL') {
-      stopLoss = Number((price + (atr * slMultiplier)).toFixed(2));
-      takeProfit1 = Number((price - (atr * tp1Multiplier)).toFixed(2));
-      takeProfit2 = Number((price - (atr * tp2Multiplier)).toFixed(2));
-    } else {
-      // Neutral - Stand Aside, NO active entry or SL/TP targets
-      stopLoss = 0;
-      takeProfit1 = 0;
-      takeProfit2 = 0;
+      stopLoss = roundPrice(price + atr * slMultiplier);
+      takeProfit1 = roundPrice(price - atr * tp1Multiplier);
+      takeProfit2 = roundPrice(price - atr * tp2Multiplier);
     }
 
     const risk = stopLoss > 0 ? Math.abs(price - stopLoss) : 0;
@@ -271,43 +327,63 @@ export function generateVerdictForInstrument(
 
     const reasons: string[] = [];
     if (ema10 > ema30) {
-      reasons.push(`Bullish 10 EMA (${ema10.toFixed(2)}) is leading above 30 EMA (${ema30.toFixed(2)})`);
+      reasons.push(`Bullish 10 EMA (${roundPrice(ema10)}) is above 30 EMA (${roundPrice(ema30)}).`);
     } else {
-      reasons.push(`Bearish 10 EMA (${ema10.toFixed(2)}) is trailing below 30 EMA (${ema30.toFixed(2)})`);
+      reasons.push(`Bearish 10 EMA (${roundPrice(ema10)}) is below 30 EMA (${roundPrice(ema30)}).`);
     }
 
     if (adx >= 25) {
-      reasons.push(`ADX at ${adx} confirms strong directional momentum (${diPlus > diMinus ? '+DI Bullish' : '-DI Bearish'})`);
+      reasons.push(
+        `ADX at ${adx} shows strong momentum (${diPlus > diMinus ? '+DI bullish' : '-DI bearish'}).`
+      );
     } else {
-      reasons.push(`ADX at ${adx} suggests consolidation/ranging phase; wait for breakout`);
+      reasons.push(`ADX at ${adx} shows a range-bound market. Wait for a breakout.`);
     }
 
-    reasons.push(`1-Hour macro-trend is strictly aligned: ${trend1h}`);
-    reasons.push(`ATR StopLoss configured at volatility buffer: ${stopLoss.toFixed(2)} (ATR: ${atr.toFixed(2)})`);
+    reasons.push(`RSI (14) is ${rsi.toFixed(1)} (${rsi > 70 ? 'overbought' : rsi < 30 ? 'oversold' : 'neutral'}).`);
+    reasons.push(`1-hour trend filter reads ${trend1h}.`);
+
+    if (verdict === 'NEUTRAL') {
+      reasons.push('Neutral verdict: no entry, stop loss or target levels are active.');
+    } else {
+      reasons.push(`ATR (${roundPrice(atr)}) sets the stop loss at ${stopLoss} and first target at ${takeProfit1}.`);
+    }
 
     if (isMetal) {
-      reasons.push(`Dollar Index (DXY ${dxyValue}) & Real Yields (${macro.realYieldStatus}) acting as key hard-asset driver`);
+      reasons.push(
+        `DXY (${dxyValue}) and real yields (${macro.realYieldStatus}) are key drivers for this instrument.`
+      );
     } else {
-      reasons.push(`Market Sentiment Index (${sentiment.fearAndGreedIndex}/100 - ${sentiment.fearAndGreedClassification}) providing liquidity thrust`);
+      reasons.push(
+        `Fear & Greed (${sentiment.fearAndGreedIndex}/100, ${sentiment.fearAndGreedClassification}) shapes liquidity.`
+      );
     }
 
-    const summary = `${tf.toUpperCase()} Verdict: ${verdict} (${confidence}% conviction). Risk/Reward: 1:${riskRewardRatio}. ATR trailing stop loss: ${stopLoss.toFixed(2)}.`;
+    if (!useRealCandles) {
+      reasons.push('Candle feed is unavailable. This timeframe uses simulated candles.');
+    }
+
+    const summary =
+      verdict === 'NEUTRAL'
+        ? `${tf.toUpperCase()} verdict: NEUTRAL (${confidence}% conviction). No active trade setup.`
+        : `${tf.toUpperCase()} verdict: ${verdict} (${confidence}% conviction). Risk/reward 1:${riskRewardRatio}. Stop loss: ${stopLoss}.`;
 
     tfVerdicts[tf] = {
       timeframe: tf,
       verdict,
       confidence,
-      entryPrice: Number(price.toFixed(2)),
-      stopLoss: Number(stopLoss.toFixed(2)),
-      takeProfit1: Number(takeProfit1.toFixed(2)),
-      takeProfit2: Number(takeProfit2.toFixed(2)),
+      entryPrice: roundPrice(price),
+      stopLoss,
+      takeProfit1,
+      takeProfit2,
       riskRewardRatio,
       indicators: technicals,
       macro,
       supplyDemand,
       sentiment,
       summary,
-      reasons
+      reasons,
+      klineSource: useRealCandles ? 'live' : 'simulated',
     };
   });
 
@@ -316,7 +392,7 @@ export function generateVerdictForInstrument(
     timestamp: Date.now(),
     currentPrice: price,
     timeframes: tfVerdicts,
-    macroOverview: `Cross-market analysis indicates ${macro.dxyStrength.toLowerCase()} US Dollar pressure with ${macro.inflationPressure.toLowerCase()} inflation, providing ${isMetal ? 'strong structural tailwinds for precious metals' : 'favorable risk liquidity for crypto assets'}.`,
-    goldSilverRatio: isMetal ? 83.7 : undefined
+    macroOverview: `Cross-market view: ${macro.dxyStrength.toLowerCase()} US Dollar pressure with ${macro.inflationPressure.toLowerCase()} inflation.`,
+    goldSilverRatio: isMetal ? 84 : undefined,
   };
 }

@@ -3,8 +3,19 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-[#080B11] text-[#E0E6ED] font-sans antialiased;
+    min-height: 100vh;
+  }
+
+  /* Clear keyboard focus ring for all interactive controls */
+  :focus-visible {
+    outline: 2px solid #00e5ff;
+    outline-offset: 2px;
   }
 }
 
@@ -19,12 +30,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1c2b47;
+  background: #2a3d61;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #283e66;
+  background: #3a5383;
 }
 
 /* Utilities */
@@ -34,4 +45,16 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Respect the user's reduced-motion setting */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
